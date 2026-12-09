@@ -37,5 +37,7 @@ Lyric.i18n.add('pt-pt', {
   'o.bgstyle.spotlights': 'Projetores de concerto',
   'o.lyricanim.karaoke': 'Karaoke (a linha preenche-se à medida que é cantada)',
   'o.lyricfont.impact': 'Cartaz em negrito',
-  's.lyricoffset': 'Ajuste de sincronização (segundos; aumente se a letra aparecer adiantada)'
+  's.lyricoffset': 'Ajuste de sincronização (segundos; aumente se a letra aparecer adiantada)',
+  's.kincamera': 'Câmara',
+  's.kinticker': 'Nome da música a passar ao fundo'
 });

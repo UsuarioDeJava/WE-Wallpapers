@@ -11,7 +11,8 @@ It also opens directly in a browser (open `index.html`; press **M** for the sett
 - **The show:** ten backgrounds in the album colors: an aurora, a deep space nebula, liquid colors (the cover's colors swirling), the blurred album cover, concert spotlights, a laser show, a tunnel of light, a retro synthwave sunset, a night city whose windows light up with the spectrum, or a dark and minimal look (**Background**, **Background speed**), with optional floating particles. The song title and artist (with the cover) open the song big in the middle, then move to a corner.
 - **Reacting to the music:** every background reacts its own way to the bass, the mids, the beats (**Flashes on the beat**), the treble hits (**Sparkles with the treble**), the drops, when the bass slams back after a build-up (**Big moment on the drop**), and moves faster while the music is intense (**Moves faster when the music is intense**); all of it scaled by **Reaction strength**, with no hard strobes.
 - **Lyrics, in sync:** the line being sung, large, with the previous and next lines around it. **Karaoke** fills the line as it is sung, **Word by word** brings the words in one at a time, **Whole line** fades each line in. Fonts, size, position, text color (from the album cover, white or custom) and glow are all options. Instrumental breaks show a "♪ ♪ ♪" indicator; right-to-left lyrics (Arabic, Hebrew) read the right way.
-- **Themes:** Album Stage (default), Neon Concert, Minimal, Cinema, Poster and Retro Wave.
+- **Kinetic lyrics** (**Lyrics style**: Kinetic): every line becomes a typographic poster. Its words take mixed typefaces, sizes, angles and outlines in one of about forty compositions, come in with one of twenty-two moves, light up as they are sung (some act out what they mean: falling, rising, spinning, exploding) and leave when the next line comes; words that come back travel to their new place. Each part of the song (verse, pre-chorus, chorus, bridge) has its own layouts, moves and light, and the camera follows the words, runs along the lyrics or punches on the beat. Options: how the lines come in, unusual layouts, camera, reaction, flashes, the light behind the words and the song title passing in the background. This style is the engine of [Kinetic Lyrics](#credits), used and adapted with its creator's permission.
+- **Themes:** Album Stage (default), Neon Concert, Minimal, Cinema, Poster, Retro Wave and Kinetic.
 
 ## What it needs
 
@@ -67,6 +68,7 @@ English lives in the code (option labels in `js/settings.js`, UI strings in `js/
 | `js/lyrics.js` | Lyrics lookup on LRCLIB (cache, retries, title cleanup) and LRC parsing |
 | `js/gfx.js` | WebGL2 background (the idle looks, the show, the transition), with a Canvas 2D fallback |
 | `js/stage.js` | The lyrics layer and the song card (DOM) |
+| `js/kinetic.js`, `css/kinetic.css` | The Kinetic lyrics style (the Kinetic Lyrics engine, adapted) |
 | `js/audio.js` | Wallpaper Engine audio and browser capture (microphone/tab); beats |
 | `js/menu.js` | Hidden menu (M key) |
 | `js/util.js` | Math, color and file path helpers |
@@ -119,3 +121,7 @@ node dev/lyric-wallpaper/build-project.js
 ## Export and import
 
 In the browser menu, **Export code** produces a `LYRIC1:…` string with everything that differs from the defaults (your own image is not included). It can be imported in another browser (**Import code** button) or pasted into the **Import code** field of the Wallpaper Engine panel.
+
+## Credits
+
+The **Kinetic** lyrics style is the rendering engine of *Kinetic Lyrics*, a Wallpaper Engine wallpaper, used and adapted with its creator's permission (`js/kinetic.js`, `css/kinetic.css`). Lyric Stage keeps its compositions, moves, word effects, sections and camera, and feeds them its own lyrics, song clock, colors and audio.

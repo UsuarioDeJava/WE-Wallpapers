@@ -21,6 +21,10 @@
  * It makes way early when the singing starts sooner (or is already under way
  * when the show comes in): the lyrics are never hidden behind it.
  *
+ * With the "Kinetic" lyrics style the synced lines are drawn by its own layer
+ * (js/kinetic.js, inside the stage) instead of the line pool; the song card,
+ * the messages and the lyrics without timing stay as they are.
+ *
  * API: init(root), apply(cfg), update(dt, s), state() (for tests).
  */
 (function (S) {
@@ -71,7 +75,10 @@
   var cfg = {
     lyricfont: 'segoe', lyricsize: 1, lyricpos: 'center', lyricanim: 'karaoke',
     lyriccontext: true, glowtext: true, songcard: 'corner', showcover: true,
-    chorus: true, lyricbeat: true, progress: true, coverstyle: 'square', sidecard: true
+    chorus: true, lyricbeat: true, progress: true, coverstyle: 'square', sidecard: true,
+    // The "Kinetic" style (js/kinetic.js) and its settings
+    lyricstyle: 'classic', kinmotion: 'mixed', kinlayout: 'auto', kinchaos: 35, kincamera: 'auto',
+    kinreact: 60, kincarry: true, kinchoreo: true, kinflashes: true, kinlight: true, kinticker: true
   };
   var font = FONTS.segoe;
   var applied = null;        // what the last apply() set: { key: value, …, lang }
@@ -111,6 +118,9 @@
 
   // What shows
   var heroOn = false, cornerOn = false, lyricsOn = false, plainOn = false;
+  // The kinetic layer (Lyric.kinetic) draws the synced lines instead of the
+  // classic box; kinS = what it gets each frame (reused)
+  var kin = null, kinOn = false, kinS = {};
   var status = '', statusAge = 0, msgKey = null, msgAt = '', noMedia = 0;
 
   function el(tag, cls, parent) {
@@ -143,6 +153,10 @@
     wrap.style.opacity = '0';
 
     box = el('div', 'ls-lyrics', wrap);
+    if (S.kinetic) {
+      kin = S.kinetic;
+      kin.init(wrap);
+    }
     plainBox = el('div', 'ls-plain', wrap);
     plainText = el('div', 'ls-plain-text', plainBox);
 
@@ -184,6 +198,8 @@
     Object.keys(cfg).forEach(function (k) { if (c && c[k] !== undefined) cfg[k] = c[k]; });
     if (!/^(karaoke|words|fade|blur|typewriter)$/.test(cfg.lyricanim)) cfg.lyricanim = 'karaoke';
     if (!/^(center|lower|left)$/.test(cfg.lyricpos)) cfg.lyricpos = 'center';
+    if (cfg.lyricstyle !== 'kinetic') cfg.lyricstyle = 'classic';
+    if (kin) kin.apply(cfg);
     if (!wrap) return;
     var lang = S.i18n && S.i18n.lang ? S.i18n.lang() : '', was = applied;
     applied = { lang: lang };
@@ -260,11 +276,13 @@
     accentColor = accent;
     var st = wrap.style;
     if (rgbInto(text, tRGB, WHITE)) {
-      st.setProperty('--ls-text', rgba(tRGB, 1));
+      kinS.text = rgba(tRGB, 1);
+      st.setProperty('--ls-text', kinS.text);
       st.setProperty('--ls-dim', rgba(tRGB, 0.45));
     }
     if (rgbInto(accent, aRGB, ACCENT)) {
-      st.setProperty('--ls-accent', rgba(aRGB, 1));
+      kinS.accent = rgba(aRGB, 1);
+      st.setProperty('--ls-accent', kinS.accent);
       st.setProperty('--ls-glow', rgba(aRGB, 0.5));
       st.setProperty('--ls-glow-soft', rgba(aRGB, 0.22));
       st.setProperty('--ls-halo', rgba(aRGB, 0.28));
@@ -832,6 +850,13 @@
     rebuild = false;
     if (cur || prev || next) layout(false);
     if (plain) measurePlain();
+    if (kinOn) kinLayout();
+  }
+
+  // The kinetic layer's size, with the band the corner card takes kept free
+  function kinLayout() {
+    var band = cornerOn && corner.offsetHeight ? wrap.clientHeight - corner.offsetTop + fontPx * 0.3 : 0;
+    kin.layout(wrap.clientWidth, wrap.clientHeight, band);
   }
 
   function hide() {
@@ -839,6 +864,7 @@
     opacity = 0;
     wrap.style.opacity = '0';
     wrap.classList.add('ls-off');
+    if (kinOn) kin.show(kinOn = false);
   }
 
   function toggle(e, on) { e.classList.toggle('ls-on', on); }
@@ -949,8 +975,11 @@
 
     var list = mode === 'synced' ? s.lines : null;
     if (list !== lines) setLines(list);
+    // The kinetic style draws the synced lines; the classic box rests
+    var kinWant = !!kin && cfg.lyricstyle === 'kinetic' && mode === 'synced';
+    if (kin) kin.setLines(kinWant ? list : null);
     var pos = +s.pos || 0, duration = +s.duration || 0;
-    if (mode === 'synced') {
+    if (mode === 'synced' && !kinWant) {
       var id = itemAt(pos, duration);
       if (id !== curId) setItem(id);
       progress(pos);
@@ -968,13 +997,38 @@
       !(mode === 'synced' && firstText >= 0 && pos >= lines[firstText].t - CARD_LEAD);
     var heroWant = cfg.songcard !== 'off' && hasTitle && (early || (!mode && cfg.songcard === 'corner'));
     var cornerWant = cfg.songcard === 'corner' && hasTitle && !heroWant;
-    var lyricsWant = !heroWant && (mode === 'synced' || mode === 'inst');
+    var lyricsWant = !heroWant && !kinWant && (mode === 'synced' || mode === 'inst');
     plainWant = plainWant && !heroWant;
     if (heroWant !== heroOn) toggle(hero, heroOn = heroWant);
-    if (cornerWant !== cornerOn) toggle(corner, cornerOn = cornerWant);
+    if (cornerWant !== cornerOn) {
+      toggle(corner, cornerOn = cornerWant);
+      if (kinOn) kinLayout();
+    }
     if (lyricsWant !== lyricsOn) toggle(box, lyricsOn = lyricsWant);
     if (plainWant !== plainOn) toggle(plainBox, plainOn = plainWant);
     if (plainOn) scrollPlain(pos, duration);
+    if (kin) {
+      kinWant = kinWant && !heroWant;
+      if (kinWant !== kinOn) {
+        kin.show(kinOn = kinWant);
+        if (kinOn) kinLayout();
+      }
+      if (kinOn) {
+        kinS.pos = pos;
+        kinS.playing = s.playing !== false;
+        kinS.title = title;
+        kinS.artist = artist;
+        kinS.bass = +s.bass || 0;
+        kinS.mid = +s.mid || 0;
+        kinS.treble = +s.treble || 0;
+        kinS.volume = +s.volume || 0;
+        kinS.beat = +s.beat || 0;
+        kinS.beats = +s.beats || 0;
+        kinS.hat = +s.hat || 0;
+        kinS.drop = +s.drop || 0;
+        kin.update(dt, kinS);
+      }
+    }
 
     // Messages
     var key = message(s, on, hasTitle, dt);

@@ -2,7 +2,8 @@
 <html>
 <head><meta charset="UTF-8"><title>tests</title>
 <link rel="stylesheet" href="/lyric-wallpaper/css/lyric.css">
-<link rel="stylesheet" href="/lyric-wallpaper/css/stage.css"></head>
+<link rel="stylesheet" href="/lyric-wallpaper/css/stage.css">
+<link rel="stylesheet" href="/lyric-wallpaper/css/kinetic.css"></head>
 <body>
 <div id="ls-image"></div>
 <canvas id="ls-canvas"></canvas>
@@ -108,6 +109,7 @@
   }
 </script>
 <script src="/lyric-wallpaper/js/gfx.js"></script>
+<script src="/lyric-wallpaper/js/kinetic.js"></script>
 <script src="/lyric-wallpaper/js/stage.js"></script>
 <script src="/lyric-wallpaper/js/menu.js"></script>
 <script src="/lyric-wallpaper/js/main.js"></script>
@@ -849,6 +851,37 @@
     run(1.5);
     check('demo: word stamps, a player without a timeline', S.lyrics.state.hasWords && !st().synced && st().mode === 'show', st());
     demo2.stop();
+
+    // The kinetic style: each line a composition of words that light up as
+    // they are sung; the classic box rests
+    var KN = S.kinetic, kbox = document.querySelector('.ls-lyrics');
+    app.setValue('lyricstyle', 'kinetic');
+    var demo3 = D.demo({ title: 'Kinetic Invented Song' });
+    await settle();
+    run(9);
+    var ks = KN.state();
+    check('kinetic: the line is a composition of words', ks.shown && ks.idx >= 0 && ks.units > 0 && ks.words > 0 &&
+      document.querySelectorAll('.ls-kin .u .ws').length >= ks.words && !kbox.classList.contains('ls-on'), ks);
+    check('kinetic: the words light up as they are sung', ks.lit > 0 && ks.lit <= ks.words, ks);
+    check('kinetic: the song is split into sections', /^(verse|pre|chorus|bridge)$/.test(ks.section), ks.section);
+    var kIdx = ks.idx, kText = ks.text;
+    run(4);
+    check('kinetic: the next line takes over', KN.state().idx > kIdx && KN.state().text !== kText, KN.state());
+    var kBad = [];
+    ['energetic', 'smooth', 'letters', 'mixed'].forEach(function (m) {
+      app.setValue('kinmotion', m);
+      try { run(2); } catch (e) { kBad.push(m + ': ' + e.message); }
+    });
+    ['follow', 'stream', 'tiktok', 'subtle', 'off', 'auto'].forEach(function (c) {
+      app.setValue('kincamera', c);
+      try { run(2); } catch (e) { kBad.push(c + ': ' + e.message); }
+    });
+    check('kinetic: every way in and every camera runs', !kBad.length && KN.state().errors === 0 && KN.state().units > 0, [kBad, KN.state()]);
+    app.setValue('lyricstyle', 'classic');
+    run(0.5);
+    check('kinetic: back to classic, the layer goes and the box comes back', !KN.state().shown && kbox.classList.contains('ls-on') &&
+      !document.querySelector('.ls-kin .u'), KN.state());
+    demo3.stop();
     rest();
 
     // ---------------------------------------------------------------------

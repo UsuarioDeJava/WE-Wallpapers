@@ -577,7 +577,8 @@
   // ---------------------------------------------------------------------------
   var ss = {     // stage input (reused)
     show: 0, lyricsOn: true, track: 0, title: '', artist: '', cover: '', status: 'off', lines: null, plain: '',
-    pos: 0, duration: 0, synced: false, textColor: live.text, accentColor: live.accent, bass: 0, beat: 0
+    pos: 0, duration: 0, synced: false, textColor: live.text, accentColor: live.accent, bass: 0, beat: 0,
+    volume: 0, treble: 0, mid: 0, beats: 0, hat: 0, drop: 0
   };
   var gp = {     // background frame (reused)
     time: 0, idle: 'win11', idleMotion: false, show: 0, style: 'aurora', colA: live.A, colB: live.B, colBg: live.bg,
@@ -652,6 +653,15 @@
     ss.synced = songclock.synced();
     ss.bass = bass;
     ss.beat = on ? beat : 0;
+    // More of the music for the kinetic style: the mids, the treble, the
+    // loudness, the beats counted, the treble hits and the drops
+    ss.volume = on ? Math.min(1, A.volume * sens) : 0;
+    ss.treble = on ? Math.min(1, A.treble * sens) : 0;
+    for (var kb = 8, ksum = 0; kb < 40; kb++) ksum += A.bands[kb] || 0;
+    ss.mid = on ? Math.min(1, ksum / 32 * sens) : 0;
+    ss.beats = beats;
+    ss.hat = on ? hat : 0;
+    ss.drop = on ? drop : 0;
     ss.playing = show.source !== 'media' || clockPlaying();
     stage.update(dt, ss);
 
