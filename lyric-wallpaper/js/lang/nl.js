@@ -161,6 +161,7 @@ Lyric.i18n.add('nl', {
   'o.kincamera.off': 'Stil',
   's.kinreact': 'Woorden en licht reageren op de muziek (%)',
   's.kinwords': 'Woorden spelen wat ze zeggen (draaien, vallen, lucht, zon, fout…)',
+  's.kinscreen': 'Effecten over het hele scherm (regen, sneeuw, nacht, zon, bliksem)',
   's.kincarry': 'Woorden die terugkomen reizen naar hun nieuwe plek',
   's.kinchoreo': 'Elk deel van het nummer (couplet, refrein, bridge) heeft een eigen stijl',
   's.kinflashes': 'Inslagflitsen',

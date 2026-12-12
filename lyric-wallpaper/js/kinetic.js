@@ -13,9 +13,9 @@
  * lyrics, the backgrounds, the song card, the idle clock, the song mood
  * lookup and the display roles. The adapter at the end feeds it from the
  * stage: our synced lines and song position, the album colors and the audio.
- * Lyric Stage also added to it: the effect words in ten languages, the half,
- * door, switch, wrong, sun and sky effects and turn → transform (wordFx and
- * what follows it), and effects that start in their first pose.
+ * Lyric Stage also added to it: words that act out what they mean, in ten
+ * languages (js/kinwords.js, played from wordFx and applyPhrases), and the
+ * layers behind and in front of the words for the whole-screen ones.
  * Styles in css/kinetic.css (scoped under .ls-kin).
  *
  * API (stage.js): init(parent), apply(cfg), setLines(lines), layout(w, h,
@@ -28,7 +28,9 @@
   let root = null,
     stage = null,
     lightEl = null,
-    tickerEl = null;
+    tickerEl = null,
+    fxUnder = null,
+    fxOver = null;
   // The original's background: its fades land here, unseen (ours is the shader)
   const bgEl = document.createElement('div');
   // The scene's size: the compositions use W and H as their canvas
@@ -49,6 +51,7 @@
     cur: null,
     low: false,
     words: true,
+    screen: true,
     showInfo: false,
     scene: null,
     hud: null,
@@ -3097,7 +3100,7 @@
       if (b.length && sh / b.length > 0.6) S.carryFrom = null;
     }
     S.cur = build(words, times, t0, i >= 0 && S.lines[i + 1] ? S.lines[i + 1].t - t0 : 0);
-    if (i >= 0) applyMorph(S.cur, words, times);
+    if (i >= 0) applyPhrases(S.cur, words, times);
     S.carryFrom = null;
     if (i >= 0 && S.lineCtx.adlib) addAdlib(S.cur, S.lineCtx.adlib, t0);
   }
@@ -3665,126 +3668,9 @@
     }
     L.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`;
   }
-  // Words that act out what they mean, in the languages songs are most often
-  // sung in (English, Portuguese, Spanish, French, Italian, German, Russian,
-  // Japanese, Korean, Chinese). Matched in lower case, accents ignored; a
-  // trailing * matches any ending (Korean particles: 하늘을, 하늘이…). The
-  // first list a word is in wins.
-  const WORD_FX_WORDS = {
-    sky:
-      'sky skies skyline heaven heavens céu céus cielo cielos ciel cieux himmel небо небеса небес ' +
-      '空* 青空 大空 天空 하늘*',
-    sun:
-      'sun suns sunshine sunlight sunrise sunset sunny sol sóis ensolarado soleil sole sonne sonnenschein ' +
-      'солнце солнца солнечный 太陽* 日差し 阳光 陽光 太阳* 태양* 햇살* 햇빛*',
-    half:
-      'half halves halfway metade metades meia mitad mitades medio moitié demi demie metà mezzo mezza ' +
-      'halb halbe hälfte половина половину 半分 半 一半 절반* 반쪽*',
-    door:
-      'door doors doorway gate gates porta portas portão portões puerta puertas portón porte portes portail ' +
-      'tür türen tor tore дверь двери дверью ворота 扉 ドア* 門 门 문 문을 문이 문은 문에 문도 대문*',
-    switch:
-      'switch switched switches switching swap swapped swapping change changed changes changing trade ' +
-      'exchange flip flipped reverse trocar troca trocou troco trocando mudar muda mudou mudança mudanças ' +
-      'inverter inverte cambiar cambia cambió cambio cambios intercambio changer changé échange échanger ' +
-      'cambiare cambiato scambio wechseln wechsel tauschen tausch ändern поменять меняю меняться обмен ' +
-      'перемены 交換 入れ替え 変わる 変える 交换 改变 换 바꿔* 바뀌*',
-    wrong:
-      'wrong mistake mistakes error errors fault false lie lies liar errado errada errados erro erros ' +
-      'mentira mentiras mentiroso mentirosa falso falsa culpa equivocado equivocada faux fausse erreur ' +
-      'mensonge mensonges tort sbagliato sbagliata errore bugia bugie colpa falsch fehler lüge lügen schuld ' +
-      'неправ неправа ошибка ошибки ложь враньё 間違い 間違 嘘 错 錯 谎言 謊言 틀렸* 잘못* 거짓*',
-    fall:
-      'fall falls falling fell fallen drop drops dropping dropped down sink sinking sank crash crashing ' +
-      'crashed gravity collapse cair cai caio caiu caindo caí caímos queda quedas desabar desaba desabou ' +
-      'afundar afunda afundo afundando chão abaixo caer cae caigo cayó cayendo caída caídas abajo hundir ' +
-      'hundo hunde tomber tombe tombé tombant chute couler bas cadere cade cado caduto caduta cadendo giù ' +
-      'fällt fiel fallend sinken sinkt runter hinunter absturz падать падаю падает упал упала упали вниз ' +
-      'падение 落ちる 落ちて 落ち 落下 墜落 坠落 掉 떨어*',
-    rise:
-      'rise rises rising rose risen up high higher highest fly flying flew float floating lift lifted soar ' +
-      'soaring climb climbing subir sobe subo subiu subindo alto alta altos altura voar voa voo voando voou ' +
-      'flutuar flutua flutuando levantar levanta levantou ergue arriba sube subió volar vuela vuelo volando ' +
-      'flotar flota monter monte haut haute voler vole envoler envole salire sale su volare vola volo ' +
-      'steigen steigt hoch oben fliegen fliegt flieg schweben вверх взлёт лететь лечу летать летим высоко ' +
-      '上がる 上へ 飛ぶ 飛んで 舞い上がる 飞 飞翔 升 起飞 날아* 올라* 높이*',
-    spin:
-      'spin spins spinning spun turn turns turning turned around twist twisting round roll rolling circle ' +
-      'circles world whirl spiral revolve girar gira giro girando girou rodar roda rodando rodopio voltas ' +
-      'mundo redor vuelta vueltas tourner tourne tournant tour monde autour girare mondo intorno drehen ' +
-      'dreht dreh welt kreis herum кружить кружится кружусь вращаться мир вокруг 回る 回って 世界 旋转 转 ' +
-      '돌아* 세상* 세계*',
-    shake:
-      'shake shaking shook tremble trembling shiver shivering scared nervous rage angry fire burn burning ' +
-      'crazy insane earthquake tremer treme tremendo tremo medo raiva fogo queima queimando queimar louco ' +
-      'louca loucura temblar tiembla tiemblo temblando miedo rabia fuego quema quemando loco loca locura ' +
-      'trembler tremble tremblant peur rage feu brûle brûler fou folle tremare trema paura rabbia fuoco ' +
-      'brucia bruciare pazzo pazza zittern zittert angst wut feuer brennt verrückt дрожь дрожу дрожит ' +
-      'страх ярость огонь горю безумный безумие 震え 震える 怖い 怒り 火 燃える 颤抖 害怕 愤怒 燃烧 疯 ' +
-      '떨려* 무서* 미쳐* 불타*',
-    boom:
-      'explode exploding exploded explosion boom bang blow blowing burst blast bomb kaboom pop explodir ' +
-      'explode explodiu explosão bomba bum estoura estourar estourou explotar explota explotó explosión ' +
-      'estalla estallar exploser explose explosé bombe boum esplodere esplode esplosione explodieren ' +
-      'explodiert knall взрыв взорвать бомба бум 爆発 爆弾 爆炸 炸弹 爆 폭발* 터져* 펑',
-    small:
-      'whisper whispers whispering quiet small little soft softly shh tiny silent silence sussurro sussurra ' +
-      'sussurrar sussurrando baixinho silêncio pequeno pequena pequenino quieto quieta calado calada ' +
-      'susurro susurra susurrar pequeño pequeña callado callada bajito murmure murmurer chuchote chuchoter ' +
-      'petit petite doucement sussurrare piccolo piccola silenzio piano flüstern flüstert leise klein ' +
-      'kleine stille шёпот шепчу тихо тишина маленький маленькая ささやき 囁く 静か 小さな 小さい 低语 ' +
-      '安静 속삭* 조용* 작은',
-    big:
-      'loud louder big bigger huge scream screaming shout shouting giant massive everything forever grito ' +
-      'gritar grita gritando gritei enorme gigante grande tudo sempre eterno eterna todo siempre crier crie ' +
-      'cri énorme géant grand tout toujours urlare urla urlo grido tutto schreien schrei schreit laut ' +
-      'riesig groß alles immer ewig кричу кричать крик громко огромный всё навсегда 叫ぶ 叫び 大きな 全部 ' +
-      '永遠 喊 大声 巨大 一切 永远 소리쳐* 외쳐* 커다란* 전부* 영원*',
-    fade:
-      'fade fading faded gone disappear disappeared vanish vanished away lost goodbye ghost empty sumir ' +
-      'sumiu sumindo desaparecer desapareceu desaparece adeus fantasma vazio vazia perdido perdida longe ' +
-      'desapareció adiós vacío vacía lejos disparaître disparu disparue adieu fantôme vide perdu perdue ' +
-      'loin sparire sparito svanire addio vuoto vuota perso persa lontano verschwinden verschwunden weg ' +
-      'leer verloren geist abschied исчез исчезла исчезнуть прощай пустой пустота потерян призрак далеко ' +
-      '消える 消えた 消えて さよなら 幽霊 空っぽ 消失 再见 再見 空虚 幽灵 사라* 안녕 텅* 잃어*',
-    stretch:
-      'stretch long longer slow slowly wait waiting longo longa devagar lento lenta esperar espera ' +
-      'esperando largo larga despacio longue lent lente lentement attendre attends lungo lunga aspettare ' +
-      'aspetto lang lange langsam warten warte долго медленно жду ждать 長い ゆっくり 待って 待つ 慢 漫长 ' +
-      '等待 길게* 천천히* 기다려*',
-    pulse:
-      'heart hearts love loving beat beating pulse alive coração amor amo pulsa pulsando batida vivo viva ' +
-      'corazón late latido latiendo cœur coeur amour aime bat battre vivant cuore amore batte battito herz ' +
-      'liebe lieb schlag lebendig сердце любовь люблю живой 心 愛 鼓動 心臓 爱 心跳 심장* 사랑* 두근*',
-  };
-  // A word in the loose form the lists are matched in
-  const fxKey = (w) =>
-    String(w || '')
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .normalize('NFC')
-      .replace(/[^\p{L}\p{N}']/gu, '')
-      .replace(/^'+|'+$/g, '');
-  const FX_EXACT = new Map(),
-    FX_PREFIX = [];
-  for (const kind of Object.keys(WORD_FX_WORDS))
-    for (const raw of WORD_FX_WORDS[kind].split(/\s+/)) {
-      if (!raw) continue;
-      const star = raw.endsWith('*'),
-        k = fxKey(star ? raw.slice(0, -1) : raw);
-      if (star) FX_PREFIX.push([k, kind]);
-      else if (!FX_EXACT.has(k)) FX_EXACT.set(k, kind);
-    }
-  // The effect a word acts out, or null
-  function wordKind(w) {
-    const k = fxKey(w);
-    if (!k) return null;
-    const e = FX_EXACT.get(k);
-    if (e) return e;
-    for (const [p, kind] of FX_PREFIX) if (k.startsWith(p)) return kind;
-    return null;
-  }
+  // The words that act out what they mean live in js/kinwords.js
+  const KW = Lyric.kinwords;
+  const wordKind = (w) => (KW ? KW.kindOf(w) : null);
 
   /* ---------- camera: tiktok-edit style moves (short, one at a time, zoom capped) ---------- */
   S.camMode = 'auto';
@@ -4847,340 +4733,43 @@
       );
     }
   }
-  // A word acts out what it means. It runs as the word shows up (a moment
-  // before it is sung): the move waits for the sung time with its first pose
-  // already on, so the word never shows at rest first and then jumps
-  function wordFx(s, p) {
-    if (S.low || !S.react || !S.words || s.morph) return;
-    const kind = wordKind(s.w),
-      el = s.el,
-      R = S.react,
-      delay = Math.max(0, s.t - p) * 1000;
-    const hold = s.next != null ? Math.max(0, s.next - s.t) : 0;
-    const A = (kf, o) =>
-      el.animate(
-        kf,
-        Object.assign({ easing: 'cubic-bezier(.2,.8,.3,1)', delay }, o, {
-          fill: o && o.fill === 'forwards' ? 'both' : 'backwards',
-        }),
-      );
-    switch (kind) {
-      case 'fall':
-        A(
-          [
-            { translate: '0 -.7em', rotate: '-6deg' },
-            { translate: '0 .12em', rotate: '3deg', offset: 0.7 },
-            { translate: '0 0', rotate: '0deg' },
-          ],
-          { duration: 700, easing: 'cubic-bezier(.5,0,.5,1.4)' },
-        );
-        return;
-      case 'rise':
-        A(
-          [
-            { translate: '0 .6em', opacity: 0.3 },
-            { translate: '0 -.08em', opacity: 1, offset: 0.7 },
-            { translate: '0 0' },
-          ],
-          { duration: 1100 },
-        );
-        return;
-      case 'spin':
-        A(
-          [
-            { rotate: '-360deg', scale: 0.6 },
-            { rotate: '0deg', scale: 1 },
-          ],
-          { duration: 800 },
-        );
-        return;
-      case 'shake':
-        A(
-          [
-            { translate: '0 0' },
-            { translate: '-.05em .02em' },
-            { translate: '.05em -.02em' },
-            { translate: '-.04em 0' },
-            { translate: '.04em .02em' },
-            { translate: '-.02em 0' },
-            { translate: '0 0' },
-          ],
-          { duration: 450, iterations: 2, easing: 'linear' },
-        );
-        return;
-      case 'boom':
-        A([{ scale: 2.1, opacity: 0.2 }, { scale: 0.92, opacity: 1, offset: 0.55 }, { scale: 1 }], { duration: 650 });
-        if (S.flashes !== false)
-          later(el, delay, () => {
-            const r = el.getBoundingClientRect(),
-              rb = root.getBoundingClientRect();
-            impactFlash(r.left + r.width / 2 - rb.left, r.top + r.height / 2 - rb.top);
-          });
-        return;
-      case 'small':
-        A([{ scale: 1 }, { scale: 0.78, opacity: 0.75 }], { duration: 600, fill: 'forwards' });
-        return;
-      case 'big':
-        A([{ scale: 1.55 }, { scale: 1 }], { duration: 700, easing: 'cubic-bezier(.2,1.4,.4,1)' });
-        return;
-      case 'fade':
-        A([{ opacity: 1 }, { opacity: 0.35 }], {
-          duration: Math.max(900, hold * 1000),
-          fill: 'forwards',
-          easing: 'ease-in',
-        });
-        return;
-      case 'stretch':
-        A([{ scale: '1.7 1' }, { scale: '1 1' }], {
-          duration: Math.max(700, hold * 900),
-          easing: 'cubic-bezier(.2,.9,.3,1)',
-        });
-        return;
-      case 'pulse':
-        A([{ scale: 1 }, { scale: 1.18 }, { scale: 1 }, { scale: 1.12 }, { scale: 1 }], {
-          duration: 900,
-          easing: 'ease-in-out',
-        });
-        return;
-      case 'sun':
-        // (a soft flare: the line may still be revealing through a mask that a
-        // strong one would show the edges of; the light behind flashes too)
-        el.classList.add('fx-sun');
-        A([{ filter: 'brightness(1.6)', scale: 1.25 }, { filter: 'brightness(1)', scale: 1 }], { duration: 900 });
-        if (S.flashes !== false)
-          later(el, delay, () => {
-            const r = el.getBoundingClientRect(),
-              rb = root.getBoundingClientRect();
-            impactFlash(r.left + r.width / 2 - rb.left, r.top + r.height / 2 - rb.top);
-          });
-        return;
-      case 'sky':
-        skyAdd(el);
-        return;
-      case 'half':
-        later(el, delay, halfFx);
-        return;
-      case 'door':
-        later(el, delay, doorFx);
-        return;
-      case 'switch':
-        later(el, delay, switchFx);
-        return;
-      case 'wrong':
-        later(el, delay, wrongFx);
-        return;
-    }
-    // held note: the word swells for as long as it's sung
-    if (hold > 0.75) {
-      A([{ scale: 1 }, { scale: 1 + Math.min(0.16, hold * 0.05) * R + 0.03 }], {
-        duration: hold * 1000,
-        easing: 'cubic-bezier(.3,0,.3,1)',
-        fill: 'forwards',
-      });
-      return;
-    }
-    // belted words land bigger
-    const v = AU.mid || 0;
-    if (v > 0.72) A([{ scale: 1 + (0.22 * R * (v - 0.6)) / 0.4 }, { scale: 1 }], { duration: 320 });
-  }
-
-  // fn(el) at the word's sung time (if it is still on the layer)
-  function later(el, ms, fn) {
-    const go = () => el.isConnected && fn(el);
-    if (ms > 1) setTimeout(go, ms);
-    else go();
-  }
-
-  // The effects that cut or split a word hide its own text and lay copies of
-  // it exactly over it, looking just like it (its color, outline and glow)
-  function fxCopies(el) {
-    const cs = getComputedStyle(el),
-      text = el.textContent,
-      look = [cs.color, cs.webkitTextStrokeWidth + ' ' + cs.webkitTextStrokeColor, cs.textShadow];
-    el.classList.add('fx-host', 'fx-hide');
-    return (cls, part) => {
-      const c = document.createElement('span');
-      c.className = 'fx-copy ' + cls;
-      c.textContent = part == null ? text : part;
-      c.style.color = look[0];
-      c.style.webkitTextStroke = look[1];
-      c.style.textShadow = look[2];
-      el.appendChild(c);
-      return c;
+  // A word acts out what it means (js/kinwords.js). It runs as the word shows
+  // up (a moment before it is sung): the move waits for the sung time with its
+  // first pose already on, so the word never shows at rest first and then jumps
+  function fxCtx(s, p) {
+    const c = S.cur,
+      end = c && c.spans && c.spans.length ? c.spans[c.spans.length - 1] : null;
+    return {
+      delay: Math.max(0, s.t - p) * 1000,
+      hold: s.next != null ? Math.max(0, s.next - s.t) : 0,
+      react: S.react,
+      flashes: S.flashes !== false,
+      screen: S.screen && !S.low,
+      root,
+      under: fxUnder,
+      over: fxOver,
+      light: lightEl,
+      flash: impactFlash,
+      line: c,
+      left: end ? Math.max(0, (end.next != null ? end.next : end.t + 1) - p) : 2,
+      mid: AU.mid || 0,
     };
   }
-  function fxDone(el, parts) {
-    for (const x of parts) x.remove();
-    el.classList.remove('fx-hide');
+  function wordFx(s, p) {
+    if (S.low || !S.react || !S.words || s.morph || !KW) return;
+    KW.play(s, fxCtx(s, p));
   }
-
-  // half: the bottom half breaks off and drops away; the word stays cut
-  // through its middle (along its own line, however it is turned)
-  function halfFx(el) {
-    const mk = fxCopies(el);
-    mk('fx-top');
-    mk('fx-low').animate(
-      [
-        { translate: '0 0', rotate: '0deg', opacity: 1 },
-        { translate: '.05em .75em', rotate: '7deg', opacity: 0 },
-      ],
-      { duration: 950, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards' },
-    );
-  }
-
-  // door: the word opens at its middle like a double door (the top half up,
-  // the bottom half down), light pours out of the gap, and it closes again
-  function doorFx(el) {
-    const mk = fxCopies(el),
-      slit = document.createElement('span');
-    slit.className = 'fx-slit';
-    el.appendChild(slit);
-    const top = mk('fx-top'),
-      low = mk('fx-low'),
-      T = 1300,
-      a = 0.3,
-      b = 0.68,
-      ease = 'cubic-bezier(.3,0,.2,1)';
-    const door = (y) => [
-      { translate: '0 0', scale: '1 1' },
-      { translate: '0 ' + y, scale: '1 .86', offset: a, easing: 'linear' },
-      { translate: '0 ' + y, scale: '1 .86', offset: b },
-      { translate: '0 0', scale: '1 1' },
-    ];
-    top.animate(door('-.34em'), { duration: T, easing: ease });
-    low.animate(door('.34em'), { duration: T, easing: ease });
-    slit.animate(
-      [
-        { opacity: 0, scale: '.6 0' },
-        { opacity: 1, scale: '1 1', offset: a },
-        { opacity: 1, scale: '1 1', offset: b },
-        { opacity: 0, scale: '.6 0' },
-      ],
-      { duration: T, easing: ease },
-    );
-    setTimeout(() => fxDone(el, [top, low, slit]), T + 20);
-  }
-
-  // switch: the two halves of the word start swapped and slide past each
-  // other into place (one over, one under), trading colors as they cross
-  function switchFx(el) {
-    const chars = Array.from(el.textContent);
-    if (chars.length < 2 || el.closest('[dir=rtl]')) return;
-    const cut = Math.ceil(chars.length / 2),
-      mk = fxCopies(el),
-      ca = mk('fx-part', chars.slice(0, cut).join('')),
-      cb = mk('fx-part fx-end', chars.slice(cut).join(''));
-    const wa = ca.offsetWidth,
-      wb = cb.offsetWidth,
-      text = ca.style.color,
-      acc = getComputedStyle(root).getPropertyValue('--accent').trim() || text,
-      T = 700,
-      ease = 'cubic-bezier(.5,0,.3,1)';
-    ca.animate(
-      [
-        { translate: wb + 'px 0', color: acc },
-        { translate: wb / 2 + 'px -.5em', color: acc, offset: 0.45 },
-        { translate: wb / 2 + 'px -.5em', color: text, offset: 0.55 },
-        { translate: '0 0', color: text },
-      ],
-      { duration: T, easing: ease },
-    );
-    cb.animate(
-      [
-        { translate: -wa + 'px 0', color: text },
-        { translate: -wa / 2 + 'px .5em', color: text, offset: 0.45 },
-        { translate: -wa / 2 + 'px .5em', color: acc, offset: 0.55 },
-        { translate: '0 0', color: text },
-      ],
-      { duration: T, easing: ease },
-    );
-    setTimeout(() => fxDone(el, [ca, cb]), T + 20);
-  }
-
-  // wrong: a red X is drawn over the word, corner to corner, and stays. The
-  // drawing is sized in the word's own pixels (its layout size), so the
-  // strokes keep their width and draw all the way whatever the word's shape
-  function wrongFx(el) {
-    const NS = 'http://www.w3.org/2000/svg',
-      svg = document.createElementNS(NS, 'svg'),
-      fs = parseFloat(getComputedStyle(el).fontSize) || 40,
-      px = fs * 0.06,
-      py = fs * 0.14,
-      w = el.offsetWidth + px * 2,
-      h = el.offsetHeight + py * 2;
-    el.classList.add('fx-host');
-    svg.setAttribute('class', 'fx-x');
-    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-    Object.assign(svg.style, { left: -px + 'px', top: -py + 'px', width: w + 'px', height: h + 'px' });
-    [
-      [0.03, 0.06, 0.97, 0.94],
-      [0.97, 0.06, 0.03, 0.94],
-    ].forEach((c, k) => {
-      const l = document.createElementNS(NS, 'line');
-      l.setAttribute('x1', c[0] * w);
-      l.setAttribute('y1', c[1] * h);
-      l.setAttribute('x2', c[2] * w);
-      l.setAttribute('y2', c[3] * h);
-      l.setAttribute('pathLength', '1');
-      l.setAttribute('stroke-width', Math.max(3, fs * 0.075));
-      l.setAttribute('class', 'fx-x-line');
-      svg.appendChild(l);
-      l.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
-        duration: 230,
-        delay: k * 210,
-        easing: 'cubic-bezier(.6,0,.3,1)',
-        fill: 'both',
-      });
-    });
-    el.appendChild(svg);
-    el.animate([{ translate: '0 0' }, { translate: '.05em 0' }, { translate: '-.05em 0' }, { translate: '0 0' }], {
-      duration: 260,
-      delay: 420,
-    });
-  }
-
-  // turn → transform: "turn to stone", "turned into gold", "vira pedra"…:
-  // the turning word becomes the other one in its place. Returns { from, to,
-  // hide } (word indexes; hide = the words that only feed the change) or null
-  const TURN = {
-    en: /^(turn|turns|turned|turning)$/,
-    pt: /^(vira|virar|virou|viram|virei|viro|viramos|virando|viraram|transforma|transformar|transformou|transformam|transformei|transformando|transformo|transformaram)$/,
-    es: /^(convierte|convierten|convertir|convirtio|convertirse|converti|convertido|vuelve|vuelven|volverse|volvio|volvi)$/,
-  };
-  const TURN_LINK = { en: ['into', 'to'], pt: ['em', 'num', 'numa'], es: ['en'] };
-  const TURN_ART = /^(a|an|the|um|uma|o|un|una|el|la)$/;
-  const TURN_NOT = new Set(
-    ('me you him her it us them my your his our their this that these those face back around away left right ' +
-      'up down off on over out see look go god mim voce ele ela nos eles elas isso isto aquilo ti el ella ' +
-      'nosotros ellos eso esto').split(' '),
-  );
-  const MATERIAL = new Set(
-    ('stone stones gold dust ash ashes ice glass smoke sand salt silver steel fire blood water gray grey cold ' +
-      'pedra pedras po cinza cinzas gelo ouro fumaca areia sal prata aco vidro fogo sangue agua poeira ' +
-      'piedra polvo ceniza cenizas hielo oro humo arena plata acero vidrio fuego sangre').split(' '),
-  );
-  function morphPlan(words) {
-    const k = words.map(fxKey);
-    for (let i = 0; i < k.length - 1; i++) {
-      const lang = TURN.en.test(k[i]) ? 'en' : TURN.pt.test(k[i]) ? 'pt' : TURN.es.test(k[i]) ? 'es' : '';
-      if (!lang) continue;
-      const hide = [];
-      let j = i + 1;
-      if (TURN_LINK[lang].includes(k[j])) {
-        hide.push(j++);
-        if (j < k.length && TURN_ART.test(k[j])) hide.push(j++);
-      } else if (!MATERIAL.has(k[j])) continue; // with no "to", only a material ("turn stone")
-      if (j >= k.length || !k[j] || TURN_NOT.has(k[j])) continue;
-      hide.push(j);
-      return { from: i, to: j, hide };
-    }
-    return null;
-  }
-  // A new line: its turning word and the words that turn into it
-  function applyMorph(c, words, times) {
-    if (!c || !c.spans || !S.words) return;
-    const plan = morphPlan(words),
+  // A new line: what its words mean together (turn → transform, fall apart,
+  // black and white…) and which of them are in the song title
+  function applyPhrases(c, words, times) {
+    if (!c || !c.spans || !S.words || !KW) return;
+    const ph = KW.phrases(words, S.title),
+      plan = ph.morph,
       from = plan && c.spans.find((x) => x.i === plan.from);
+    for (const x of c.spans) {
+      if (ph.marks[x.i]) x.mark = ph.marks[x.i];
+      if (ph.title[x.i]) x.title = true;
+    }
     if (!from) return;
     for (const x of c.spans)
       if (plan.hide.includes(x.i)) {
@@ -5189,140 +4778,9 @@
       }
     from.morph = { text: words[plan.to], t: times[plan.to] };
   }
-  // When the word it turns into is sung: the turning word fades out and the
-  // new one comes out of a blur in its place, in the accent color
-  function morphNow(s) {
-    const el = s.el;
-    s.morph.done = true;
-    if (!el.isConnected) return;
-    const o = document.createElement('span');
-    o.className = 'fx-morph';
-    o.textContent = s.morph.text;
-    el.classList.add('fx-host', 'fx-fading');
-    el.appendChild(o);
-    o.animate(
-      [
-        { opacity: 0, filter: 'blur(.2em)', scale: 1.4 },
-        { opacity: 1, filter: 'blur(0)', scale: 1 },
-      ],
-      { duration: 560, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' },
-    );
-    if (S.flashes !== false) {
-      const r = el.getBoundingClientRect(),
-        rb = root.getBoundingClientRect();
-      impactFlash(r.left + r.width / 2 - rb.left, r.top + r.height / 2 - rb.top);
-    }
-  }
-
-  // sky: the sky shows through the word, held still on the layer, so a word
-  // that moves is a hole in the roof showing other parts of the sky. A canvas
-  // over the words draws each sky word's letters with the same transform it
-  // has on screen (from three markers at its corners), then fills them with
-  // the picture
-  const SKY_SRC = (() => {
-    try {
-      return new URL('../img/sky.jpg', document.currentScript.src).href;
-    } catch (e) {
-      return 'img/sky.jpg';
-    }
-  })();
-  const sky = { canvas: null, ctx: null, img: null, ready: false, list: [], drawn: false };
-  const STRETCH = { 50: 'ultra-condensed', 62.5: 'extra-condensed', 75: 'condensed', 87.5: 'semi-condensed' };
-  function skyAdd(el) {
-    if (!sky.img) {
-      sky.img = new Image();
-      sky.img.onload = () => (sky.ready = true);
-      sky.img.src = SKY_SRC;
-    }
-    el.classList.add('fx-host', 'fx-sky');
-    el.__sky = { text: el.textContent, marks: [] };
-    for (const cls of ['fx-m0', 'fx-mx', 'fx-my']) {
-      const m = document.createElement('span');
-      m.className = 'fx-mark ' + cls;
-      el.appendChild(m);
-      el.__sky.marks.push(m);
-    }
-    sky.list.push(el);
-  }
-  // How see-through the word is on screen (its own and its parents' opacity)
-  function alphaOf(el) {
-    let a = 1;
-    for (let e = el; e && e !== root; e = e.parentElement) a *= +getComputedStyle(e).opacity;
-    return a;
-  }
-  function drawSky() {
-    if (!sky.canvas) return;
-    if (sky.list.length) sky.list = sky.list.filter((e) => e.isConnected);
-    const c = sky.canvas,
-      x = sky.ctx;
-    if (!sky.list.length || !sky.ready) {
-      if (sky.drawn) {
-        x.setTransform(1, 0, 0, 1, 0, 0);
-        x.clearRect(0, 0, c.width, c.height);
-        sky.drawn = false;
-        c.hidden = true;
-      }
-      return;
-    }
-    const rb = root.getBoundingClientRect(),
-      dpr = Math.min(2, window.devicePixelRatio || 1),
-      w2 = Math.max(1, Math.round(rb.width * dpr)),
-      h2 = Math.max(1, Math.round(rb.height * dpr));
-    if (c.width !== w2 || c.height !== h2) {
-      c.width = w2;
-      c.height = h2;
-    }
-    c.hidden = false;
-    x.setTransform(1, 0, 0, 1, 0, 0);
-    x.globalCompositeOperation = 'source-over';
-    x.globalAlpha = 1;
-    x.clearRect(0, 0, w2, h2);
-    let any = false;
-    for (const el of sky.list) {
-      const a = alphaOf(el),
-        w = el.offsetWidth,
-        h = el.offsetHeight;
-      if (a < 0.01 || !w || !h) continue;
-      const m = el.__sky.marks,
-        p0 = m[0].getBoundingClientRect(),
-        px = m[1].getBoundingClientRect(),
-        py = m[2].getBoundingClientRect();
-      x.setTransform(
-        ((px.left - p0.left) / w) * dpr,
-        ((px.top - p0.top) / w) * dpr,
-        ((py.left - p0.left) / h) * dpr,
-        ((py.top - p0.top) / h) * dpr,
-        (p0.left - rb.left) * dpr,
-        (p0.top - rb.top) * dpr,
-      );
-      const cs = getComputedStyle(el);
-      x.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-      x.fontStretch = STRETCH[parseFloat(cs.fontStretch)] || 'normal';
-      x.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
-      x.textBaseline = 'alphabetic';
-      x.globalAlpha = Math.min(1, a);
-      x.fillStyle = '#fff';
-      let text = el.__sky.text;
-      if (cs.textTransform === 'uppercase') text = text.toLocaleUpperCase();
-      else if (cs.textTransform === 'lowercase') text = text.toLocaleLowerCase();
-      const mt = x.measureText(text),
-        asc = mt.fontBoundingBoxAscent,
-        lh = parseFloat(cs.lineHeight) || h;
-      x.fillText(text, 0, (lh - (asc + mt.fontBoundingBoxDescent)) / 2 + asc);
-      any = true;
-    }
-    if (any) {
-      // The picture covers the layer, held still
-      const iw = sky.img.naturalWidth,
-        ih = sky.img.naturalHeight,
-        k = Math.max(w2 / iw, h2 / ih);
-      x.setTransform(1, 0, 0, 1, 0, 0);
-      x.globalAlpha = 1;
-      x.globalCompositeOperation = 'source-in';
-      x.drawImage(sky.img, (w2 - iw * k) / 2, (h2 - ih * k) / 2, iw * k, ih * k);
-      x.globalCompositeOperation = 'source-over';
-    }
-    sky.drawn = any;
+  const morphPlan = (words) => (KW ? KW.morphPlan(words) : null);
+  function morphNow(s, p) {
+    KW.morph(s, fxCtx(s, p));
   }
 
   function impactFlash(x, y) {
@@ -5503,7 +4961,7 @@
         s.fx = true;
         wordFx(s, p);
       }
-      if (s.morph && !s.morph.done && p >= s.morph.t) morphNow(s);
+      if (s.morph && !s.morph.done && p >= s.morph.t) morphNow(s, p);
       if (on && !s.fired && !c.noHot) {
         s.fired = true;
         if (c.follow) camFollowWord(c, s);
@@ -5552,16 +5010,19 @@
     tickBox.appendChild(tickerEl);
     stage = document.createElement('div');
     stage.className = 'ls-kin-stage';
-    sky.canvas = document.createElement('canvas');
-    sky.canvas.className = 'ls-kin-sky';
-    sky.canvas.hidden = true;
-    sky.ctx = sky.canvas.getContext('2d');
-    root.append(lightEl, tickBox, stage, sky.canvas, meas);
+    // whole-screen word effects: night and sun behind the words, rain, snow
+    // and lightning in front of them
+    fxUnder = document.createElement('div');
+    fxUnder.className = 'ls-kin-fx ls-kin-fx-under';
+    fxOver = document.createElement('div');
+    fxOver.className = 'ls-kin-fx ls-kin-fx-over';
+    root.append(lightEl, fxUnder, tickBox, stage, fxOver, meas);
     parent.appendChild(root);
   }
 
   // c: the typed settings (kinmotion, kinlayout, kinchaos, kincamera,
-  // kinreact, kincarry, kinchoreo, kinflashes, kinlight, kinticker, kinwords)
+  // kinreact, kincarry, kinchoreo, kinflashes, kinlight, kinticker, kinwords,
+  // kinscreen)
   function apply(c) {
     const was = [S.theme, S.layout, S.chaos, S.camMode, S.choreo].join('|');
     S.theme = MOTION[c.kinmotion] ? c.kinmotion : 'mixed';
@@ -5573,7 +5034,9 @@
     S.choreo = c.kinchoreo !== false;
     S.flashes = c.kinflashes !== false;
     S.words = c.kinwords !== false;
+    S.screen = c.kinscreen !== false;
     if (!root) return;
+    if (!S.screen || !S.words) clearScreenFx();
     root.classList.toggle('ls-kin-nolight', c.kinlight === false);
     root.classList.toggle('ls-kin-noticker', c.kinticker === false);
     // Another look: the line on screen is drawn again
@@ -5645,8 +5108,12 @@
     S.fxOn = false;
     if (stage) stage.textContent = '';
     if (lightEl) lightEl.style.opacity = 0;
-    sky.list = [];
-    drawSky();
+    clearScreenFx();
+  }
+  function clearScreenFx() {
+    if (fxUnder) fxUnder.textContent = '';
+    if (fxOver) fxOver.textContent = '';
+    if (KW) KW.reset();
   }
 
   // The song title passing behind: just enough copies to loop seamlessly
@@ -5734,7 +5201,6 @@
       S.fxErr = (S.fxErr || 0) + 1;
     }
     if (S.lines.length) lineTick(+s.pos || 0, now);
-    drawSky();
   }
 
   function state() {
@@ -5751,8 +5217,8 @@
       words: c ? c.spans.length : 0,
       lit: c ? c.spans.filter((x) => x.el.classList.contains('on')).length : 0,
       section: S.sec ? S.sec.type : '',
-      sky: sky.list.length,
-      skyDrawn: sky.drawn,
+      textured: stage ? stage.querySelectorAll('.fx-tex').length : 0,
+      overlays: (fxUnder ? fxUnder.childElementCount : 0) + (fxOver ? fxOver.childElementCount : 0),
       groups: stage ? stage.childElementCount : 0,
       errors: S.fxErr || 0,
     };

@@ -161,6 +161,7 @@ Lyric.i18n.add('ja', {
   'o.kincamera.off': '固定',
   's.kinreact': '言葉と光が音楽に反応（%）',
   's.kinwords': '言葉が意味を演じる（回る、落ちる、空、太陽、間違い…）',
+  's.kinscreen': '画面全体のエフェクト（雨、雪、夜、太陽、稲妻）',
   's.kincarry': '繰り返す言葉が新しい位置へ移動',
   's.kinchoreo': '曲の各パート（Aメロ、サビ、ブリッジ）に独自のスタイル',
   's.kinflashes': 'インパクトのフラッシュ',

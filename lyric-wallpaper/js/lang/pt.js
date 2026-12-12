@@ -161,6 +161,7 @@ Lyric.i18n.add('pt', {
   'o.kincamera.off': 'Parada',
   's.kinreact': 'Palavras e luz reagem à música (%)',
   's.kinwords': 'Palavras encenam o que dizem (girar, cair, céu, sol, errado…)',
+  's.kinscreen': 'Efeitos na tela toda (chuva, neve, noite, sol, relâmpago)',
   's.kincarry': 'Palavras que se repetem viajam até o novo lugar',
   's.kinchoreo': 'Cada parte da música (verso, refrão, ponte) tem seu estilo',
   's.kinflashes': 'Flashes de impacto',

@@ -39,5 +39,6 @@ Lyric.i18n.add('pt-pt', {
   'o.lyricfont.impact': 'Cartaz em negrito',
   's.lyricoffset': 'Ajuste de sincronização (segundos; aumente se a letra aparecer adiantada)',
   's.kincamera': 'Câmara',
+  's.kinscreen': 'Efeitos no ecrã inteiro (chuva, neve, noite, sol, relâmpago)',
   's.kinticker': 'Nome da música a passar ao fundo'
 });

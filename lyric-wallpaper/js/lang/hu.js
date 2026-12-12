@@ -161,6 +161,7 @@ Lyric.i18n.add('hu', {
   'o.kincamera.off': 'Mozdulatlan',
   's.kinreact': 'A szavak és a fény reagálnak a zenére (%)',
   's.kinwords': 'A szavak eljátsszák, amit mondanak (forog, zuhan, ég, nap, rossz…)',
+  's.kinscreen': 'Effektek az egész képernyőn (eső, hó, éjszaka, nap, villám)',
   's.kincarry': 'Az ismétlődő szavak az új helyükre vándorolnak',
   's.kinchoreo': 'A dal minden része (versszak, refrén, híd) saját stílust kap',
   's.kinflashes': 'Becsapódó villanások',

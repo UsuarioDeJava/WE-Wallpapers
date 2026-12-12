@@ -161,6 +161,7 @@ Lyric.i18n.add('it', {
   'o.kincamera.off': 'Ferma',
   's.kinreact': 'Parole e luce reagiscono alla musica (%)',
   's.kinwords': 'Le parole recitano ciò che dicono (girare, cadere, cielo, sole, sbagliato…)',
+  's.kinscreen': 'Effetti su tutto lo schermo (pioggia, neve, notte, sole, fulmine)',
   's.kincarry': 'Le parole che si ripetono viaggiano al nuovo posto',
   's.kinchoreo': 'Ogni parte della canzone (strofa, ritornello, ponte) ha il suo stile',
   's.kinflashes': 'Lampi d’impatto',

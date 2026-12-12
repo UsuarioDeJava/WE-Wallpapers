@@ -161,6 +161,7 @@ Lyric.i18n.add('id', {
   'o.kincamera.off': 'Diam',
   's.kinreact': 'Kata dan cahaya bereaksi pada musik (%)',
   's.kinwords': 'Kata memerankan artinya (berputar, jatuh, langit, matahari, salah…)',
+  's.kinscreen': 'Efek di seluruh layar (hujan, salju, malam, matahari, petir)',
   's.kincarry': 'Kata yang berulang berpindah ke tempat barunya',
   's.kinchoreo': 'Setiap bagian lagu (verse, chorus, bridge) punya gayanya sendiri',
   's.kinflashes': 'Kilatan benturan',

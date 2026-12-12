@@ -161,6 +161,7 @@ Lyric.i18n.add('ca', {
   'o.kincamera.off': 'Quieta',
   's.kinreact': 'Les paraules i la llum reaccionen a la música (%)',
   's.kinwords': 'Les paraules representen el que diuen (girar, caure, cel, sol, error…)',
+  's.kinscreen': 'Efectes a tota la pantalla (pluja, neu, nit, sol, llamp)',
   's.kincarry': 'Les paraules que es repeteixen viatgen al nou lloc',
   's.kinchoreo': 'Cada part de la cançó (estrofa, tornada, pont) té el seu estil',
   's.kinflashes': 'Llampecs d’impacte',

@@ -161,6 +161,7 @@ Lyric.i18n.add('vi', {
   'o.kincamera.off': 'Đứng yên',
   's.kinreact': 'Chữ và ánh sáng phản ứng theo nhạc (%)',
   's.kinwords': 'Các từ diễn theo nghĩa của chúng (xoay, rơi, bầu trời, mặt trời, sai…)',
+  's.kinscreen': 'Hiệu ứng trên toàn màn hình (mưa, tuyết, đêm, nắng, sét)',
   's.kincarry': 'Các từ lặp lại di chuyển đến chỗ mới',
   's.kinchoreo': 'Mỗi phần bài hát (verse, điệp khúc, bridge) có phong cách riêng',
   's.kinflashes': 'Chớp sáng va chạm',

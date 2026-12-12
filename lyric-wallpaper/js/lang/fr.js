@@ -161,6 +161,7 @@ Lyric.i18n.add('fr', {
   'o.kincamera.off': 'Immobile',
   's.kinreact': 'Les mots et la lumière réagissent à la musique (%)',
   's.kinwords': 'Les mots jouent ce qu’ils disent (tourner, tomber, ciel, soleil, faux…)',
+  's.kinscreen': 'Effets sur tout l’écran (pluie, neige, nuit, soleil, éclair)',
   's.kincarry': 'Les mots qui reviennent voyagent vers leur nouvelle place',
   's.kinchoreo': 'Chaque partie de la chanson (couplet, refrain, pont) a son style',
   's.kinflashes': 'Flashs d’impact',

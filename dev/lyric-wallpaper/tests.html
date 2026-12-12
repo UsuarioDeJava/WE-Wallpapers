@@ -109,6 +109,7 @@
   }
 </script>
 <script src="/lyric-wallpaper/js/gfx.js"></script>
+<script src="/lyric-wallpaper/js/kinwords.js"></script>
 <script src="/lyric-wallpaper/js/kinetic.js"></script>
 <script src="/lyric-wallpaper/js/stage.js"></script>
 <script src="/lyric-wallpaper/js/menu.js"></script>
@@ -884,24 +885,40 @@
     demo3.stop();
     rest();
 
-    // Words that act out what they mean, in many languages (the kinetic layer
-    // driven directly with invented lines; the stage is not stepped meanwhile)
+    // Words that act out what they mean, in many languages (js/kinwords.js;
+    // the kinetic layer driven directly with invented lines; the stage is not
+    // stepped meanwhile)
     var wk = KN.wordKind;
     check('word effects: found in many languages', wk('Sky') === 'sky' && wk('céu') === 'sky' && wk('하늘을') === 'sky' &&
       wk('sunshine') === 'sun' && wk('sol') === 'sun' && wk('metade') === 'half' && wk('puerta') === 'door' &&
       wk('trocar') === 'switch' && wk('errado') === 'wrong' && wk('caindo') === 'fall' && wk('fällt') === 'fall' &&
       wk('mundo') === 'spin' && wk('hello') === null, [wk('하늘을'), wk('caindo'), wk('fällt')]);
+    check('word effects: the new ones too (weather, space, colors, body…)', wk('universo') === 'space' && wk('宇宙') === 'space' &&
+      wk('Weltall') === 'space' && wk('chuva') === 'rain' && wk('nieve') === 'snow' && wk('fogo') === 'fire' &&
+      wk('relâmpago') === 'lightning' && wk('vermelho') === 'color:#ff3b3b' && wk('noite') === 'dark' && wk('beijo') === 'kiss' &&
+      wk('espelho') === 'mirror' && wk('forever') === 'infinite' && wk('時間') === 'clock' && wk('yes') === 'yes',
+      [wk('universo'), wk('relâmpago'), wk('vermelho'), wk('時間')]);
+    check('word effects: common words that mean something else stay plain', wk('já') === null && wk('onde') === null &&
+      wk('su') === null && wk('queda') === null && wk('right') === null && wk('切ない') === null, [wk('já'), wk('onde'), wk('su')]);
     var mp = KN.morphPlan, mp1 = mp(['I', 'turn', 'to', 'stone']), mp2 = mp(['O', 'céu', 'virou', 'pedra']);
     check('turn → transform: "turn to stone" and "virou pedra", not "turn around" or "turn to me"',
       mp1 && mp1.from === 1 && mp1.to === 3 && mp1.hide.join() === '2,3' && mp2 && mp2.from === 2 && mp2.to === 3 &&
       !mp(['turn', 'around']) && !mp(['turn', 'to', 'me']), [mp1, mp2]);
-    var KSET = { kinmotion: 'smooth', kinlayout: 'auto', kinchaos: 0, kincamera: 'off', kinreact: 100, kinwords: true,
+    var ph = Lyric.kinwords.phrases, ph1 = ph('We fall apart in black and white'.split(' '), ''),
+      ph2 = ph('Go to the right in slow motion'.split(' '), ''), ph3 = ph('vai pra direita e dá a volta'.split(' '), ''),
+      ph4 = ph('Paper lanterns over the sea'.split(' '), 'Paper Lanterns (feat. Nobody)');
+    check('word effects: phrases (fall apart, black and white, to the right, slow motion, dá a volta) and title words',
+      ph1.marks[1] === 'scatter' && ph1.marks[2] === 'scatter' && ph1.marks[4] === 'bw' && ph2.marks[3] === 'right' &&
+      ph2.marks[5] === 'slow' && ph3.marks[2] === 'right' && ph3.marks[6] === 'turnaround' && ph4.title[0] && ph4.title[1] &&
+      !ph4.title[2], [ph1, ph2, ph3, ph4]);
+    var KSET = { kinmotion: 'smooth', kinlayout: 'auto', kinchaos: 0, kincamera: 'off', kinreact: 100, kinwords: true, kinscreen: true,
       kincarry: false, kinchoreo: false, kinflashes: true, kinlight: true, kinticker: false };
     KN.apply(KSET);
     KN.layout(800, 450, 0);
     KN.show(true);
     KN.setLines([{ t: 1, text: 'Turn to stone under the open sky' }, { t: 6, text: 'Watch me fall down tonight' },
-      { t: 11, text: 'Half of it was wrong' }, { t: 16, text: '' }]);
+      { t: 11, text: 'Half of it was wrong' }, { t: 16, text: 'Lightning in the rain and snow' },
+      { t: 21, text: 'Lost in space' }, { t: 26, text: '' }]);
     var kp = 0;
     var kstep = function (to) {
       while (kp < to) {
@@ -912,9 +929,12 @@
     kstep(4.5);
     await sleep(400);
     kstep(4.6);
-    var morphEl = document.querySelector('.ls-kin .fx-morph');
-    check('word effects: "turn" becomes "stone", the sky shows through its word', !!morphEl && morphEl.textContent === 'stone' &&
-      document.querySelectorAll('.ls-kin .fx-gone').length === 2 && KN.state().sky === 1 && KN.state().skyDrawn, KN.state());
+    var morphEl = document.querySelector('.ls-kin .fx-morph'), skyEl = document.querySelector('.ls-kin .ws.fx-tex');
+    var skyCs = skyEl && getComputedStyle(skyEl);
+    check('word effects: "turn" becomes "stone"; the sky is in the letters of its word (no canvas)', !!morphEl &&
+      morphEl.textContent === 'stone' && document.querySelectorAll('.ls-kin .fx-gone').length === 2 && KN.state().textured === 1 &&
+      !!skyCs && /sky\.jpg/.test(skyCs.backgroundImage) && /text/.test(skyCs.backgroundClip || skyCs.webkitBackgroundClip) &&
+      !document.querySelector('.ls-kin canvas.ls-kin-sky'), [KN.state(), skyCs && skyCs.backgroundPosition]);
     kstep(5.6);
     var fallEl = null, fallPose = '';
     for (var fi = 0; fi < 120 && !fallPose; fi++) {
@@ -927,15 +947,41 @@
     await sleep(700);
     kstep(14.6);
     check('word effects: half the word, and a red X over "wrong"', !!document.querySelector('.ls-kin .fx-top') &&
-      document.querySelectorAll('.ls-kin .fx-x line').length === 2, KN.state());
+      document.querySelectorAll('.ls-kin .fx-wrong polyline').length === 2, KN.state());
+    // the screen: rain, snow and a soft lightning flash (never over 30%, short,
+    // at most one every 10 s). The test run's virtual time does not move
+    // animations along: the flash is read from its keyframes
+    kstep(16.4);
+    var boltEl = document.querySelector('.ls-kin .fx-ov-bolt'), boltA = boltEl && boltEl.getAnimations()[0];
+    var boltMax = boltA ? Math.max.apply(null, boltA.effect.getKeyframes().map(function (k) { return +k.opacity; })) : 0;
+    var boltDur = boltA ? boltA.effect.getTiming().duration : 0;
+    kstep(20.7);
+    check('word effects: rain and snow over the screen, the lightning flash stays soft', !!document.querySelector('.ls-kin .fx-ov-rain') &&
+      !!document.querySelector('.ls-kin .fx-ov-snow') && boltMax > 0.05 && boltMax <= 0.3 && boltDur > 0 && boltDur <= 500 &&
+      document.querySelector('.ls-kin .ls-kin-fx-over').contains(document.querySelector('.ls-kin .fx-ov-rain')), [boltMax, boltDur, KN.state()]);
+    var bolt2 = Lyric.kinwords, boltBox = document.querySelector('.ls-kin .ls-kin-fx-over'), boltN = boltBox.querySelectorAll('.fx-ov-bolt').length;
+    bolt2.screen('bolt', { screen: true, flashes: true, delay: 0, over: boltBox, under: boltBox, left: 1 });
+    check('word effects: no second lightning flash within 10 s', boltBox.querySelectorAll('.fx-ov-bolt').length === boltN, boltN);
+    kstep(23.5);
+    await sleep(300);
+    var spEl = Array.prototype.find.call(document.querySelectorAll('.ls-kin .ws.fx-tex'), function (e) { return e.textContent === 'space'; });
+    check('word effects: "space" shows a painted nebula in its letters', !!spEl &&
+      /^url\("data:image\/jpeg/.test(spEl.style.backgroundImage), spEl ? spEl.style.backgroundImage.slice(0, 40) : KN.state());
+    // whole-screen effects off: the words still act out, the screen stays clear
+    KN.apply(Object.assign({}, KSET, { kinscreen: false }));
+    KN.setLines([{ t: 1, text: 'Rain and snow tonight' }, { t: 6, text: '' }]);
+    kp = 0;
+    kstep(3.5);
+    await sleep(200);
+    check('word effects: "Effects over the whole screen" off, no rain on the screen', KN.state().overlays === 0 && KN.state().words > 0, KN.state());
     KN.apply(Object.assign({}, KSET, { kinwords: false }));
     KN.setLines([{ t: 1, text: 'Up into the open sky' }, { t: 6, text: '' }]);
     kp = 0;
     kstep(3.5);
-    check('word effects: off, nothing acts out', KN.state().words > 0 && !document.querySelector('.ls-kin .fx-sky') && KN.state().sky === 0, KN.state());
+    check('word effects: off, nothing acts out', KN.state().words > 0 && !document.querySelector('.ls-kin .fx-tex') && KN.state().textured === 0, KN.state());
     KN.show(false);
     KN.setLines(null);
-    KN.apply({ kinmotion: 'mixed', kinlayout: 'auto', kinchaos: 35, kincamera: 'auto', kinreact: 60, kinwords: true,
+    KN.apply({ kinmotion: 'mixed', kinlayout: 'auto', kinchaos: 35, kincamera: 'auto', kinreact: 60, kinwords: true, kinscreen: true,
       kincarry: true, kinchoreo: true, kinflashes: true, kinlight: true, kinticker: true });
 
     // ---------------------------------------------------------------------
