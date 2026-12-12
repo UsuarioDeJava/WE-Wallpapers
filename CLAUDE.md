@@ -30,6 +30,7 @@ Neural Plexus came from Starry Orbit, and Lyric Stage from Neural Plexus (menu, 
 
 ## Working rules
 
+- Don't send plans for approval (no plan mode, no "should I go ahead?"): the user trusts the work, so just do it and report what was done at the end.
 - `project.json` is generated: after changing `js/settings.js`, run `node dev/<name>/build-project.js`.
 - Languages: English lives in the code (`settings.js` labels, `i18n.js` messages); every other language is `js/lang/<code>.js` (31 languages, the CasaOS list; `pt-pt` only overrides `pt`). A new or changed text needs its translation in every language file.
 - Tests (see `dev/<name>/README.md`): always run the quick `node dev/<name>/i18n-check.js`. The user's PC struggles with the browser suite (`node dev/<name>/run.mjs`), so run it only when the user asks. Keep the test pages in sync with the code even when not running them. Elsewhere than Windows, set `CHROME` to the browser binary (in the cloud, as root, wrap Chromium with `--no-sandbox`).
