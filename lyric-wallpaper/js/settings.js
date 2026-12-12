@@ -307,6 +307,8 @@
       cond: ['lyrics', { k: 'textmode', eq: 'custom' }] },
     { key: 'glowtext', group: 'lyrics', label: 'Glow', type: 'bool', def: true, look: true, cond: CLASSIC },
     { key: 'lyricoffset', group: 'lyrics', label: 'Timing adjustment (seconds; raise it if the lyrics come too early)', type: 'slider', min: -3, max: 3, step: 0.1, def: 0, cond: LYRICS },
+    { key: 'autosync', group: 'lyrics', label: 'Fix the timing by listening to the singing (experimental)', type: 'bool', def: true,
+      cond: ['lyrics', 'audioenabled'] },
 
     // Audio
     { key: 'audioenabled', group: 'audio', label: 'React to audio', type: 'bool', def: true },

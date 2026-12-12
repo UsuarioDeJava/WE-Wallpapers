@@ -35,6 +35,7 @@
 <script src="/lyric-wallpaper/js/media.js"></script>
 <script src="/lyric-wallpaper/js/songclock.js"></script>
 <script src="/lyric-wallpaper/js/lyrics.js"></script>
+<script src="/lyric-wallpaper/js/vocalsync.js"></script>
 <script>
   // A fake lrclib.net with invented songs (installed before main.js)
   var LRC_A = [
@@ -50,6 +51,9 @@
   var LRC_CHAIN = '[00:02.00]Opening test line\n[00:05.00]A sung test line with a long tail\n[00:17.00]\n[00:27.00]After the long marker';
   var LRC_SHORT = '[00:01.00]Short test line one\n[00:04.00]Short test line two\n[00:07.00]Short test line three';
   var LRC_COUNT = '[00:02.00]Counted from the start\n[00:06.00]Still counting along\n[00:10.00]Third counted line';
+  // Invented lines whose stamps the tests' invented voice follows (vocalsync)
+  var VOICE_AT = [4.0, 7.6, 11.5, 15.0, 18.9, 22.3, 26.2, 29.6, 33.4, 37.1, 40.6, 44.5, 48.0, 51.8, 55.3, 59.0, 62.6, 66.4];
+  var LRC_VOICE = VOICE_AT.map(function (t, i) { return '[00:' + (t < 10 ? '0' : '') + t.toFixed(2) + ']Invented voice line ' + (i + 1); }).join('\n');
   var DB = {};
   function entry(track, artist, dur, extra) {
     var e = { id: Object.keys(DB).length + 1, trackName: track, artistName: artist, albumName: 'Test Album', duration: dur, instrumental: false, plainLyrics: null, syncedLyrics: null };
@@ -68,6 +72,7 @@
   entry('Skip Three', 'Skipper', 90, { syncedLyrics: LRC_SHORT });
   entry('No Clock Test', 'Quiet Player', 120, { syncedLyrics: LRC_COUNT });
   entry('Album Test', 'Color Band', 120, { syncedLyrics: LRC_SHORT });
+  entry('Voice Test', 'Invented Voices', 90, { syncedLyrics: LRC_VOICE });
   // Invented Arabic and Hebrew test lines ("an invented test line", "a made-up line for testing")
   entry('Rtl Test', 'Nobody', 60, { syncedLyrics: '[00:01.00]\u0633\u0637\u0631 \u062a\u062c\u0631\u064a\u0628\u064a \u0645\u062e\u062a\u0631\u0639\n[00:05.00]\u05e9\u05d5\u05e8\u05d4 \u05de\u05de\u05e6\u05d0\u05ea \u05dc\u05d1\u05d3\u05d9\u05e7\u05d4' });
   var BROKEN = { 'broken test': true, 'error test': true };
@@ -167,6 +172,24 @@
   var SOUND = [], SILENT = [];
   for (var z = 0; z < 128; z++) { SOUND.push(0.3); SILENT.push(0); }
   function sound(on) { (WE ? __we.audio : S.audio.feed)(on ? SOUND : SILENT); }
+  // An invented voice for the lyrics' timing check (vocalsync.js): it comes in
+  // `late` s after each of these stamps and stops half a second before the
+  // next line, in the middle of the stereo image (left = right), with a drum
+  // hit in the middle every half second and a guitar on the left
+  function voiceFrame(starts, late, t, out) {
+    var v = 0.04;
+    for (var k = 0; k < starts.length; k++) {
+      var a = starts[k] + late, b = (k + 1 < starts.length ? starts[k + 1] : starts[k] + 3) + late - 0.5;
+      if (t >= a && t < b) { v = 0.5 + 0.2 * Math.abs(Math.sin(t * 9)); break; }
+    }
+    var hit = t % 0.5 < 0.04 ? 0.7 : 0;
+    for (var bd = 0; bd < 64; bd++) {
+      var mid = bd >= 22 && bd <= 48, c = (mid ? v : 0.2) + hit;
+      out[bd] = c + (bd % 3 === 0 ? 0.3 : 0);
+      out[bd + 64] = c;
+    }
+    return out;
+  }
   // Back to the wallpaper (the song paused, the show faded out)
   function rest() { play(false); sound(false); run(D.cfg.returndelay + D.cfg.transition + 0.3); }
 
@@ -266,6 +289,44 @@
     check('song clock: after a short hold a late report does not pull it back', near(K.position(19000), 22.7, 0.01), K.position(19000));
     K.setPlaying(false, 8000);
     check('song clock: paused, it stands still', near(K.position(8000), K.position(20000)), [K.position(8000), K.position(20000)]);
+
+    // The lyrics' timing checked against the singing (vocalsync.js)
+    var VKEY = 'lyric-stage-sync-test';
+    try { localStorage.removeItem(VKEY); } catch (e) {}
+    var VS = S.vocalsync.create(VKEY), VL = VOICE_AT.map(function (t) { return { t: t, text: 'x' }; });
+    function hear(v, key, lines, late, voiceStarts) {
+      var fr = new Array(128), L = new Float32Array(64), R = new Float32Array(64), prevShift = 0, maxStep = 0;
+      v.song(key, lines, 80);
+      for (var f = 0; f <= 72 * 30; f++) {
+        var t = f / 30;
+        voiceFrame(voiceStarts || VOICE_AT, late, t, fr);
+        for (var b = 0; b < 64; b++) { L[b] = fr[b]; R[b] = fr[b + 64]; }
+        v.feed(t, L, R);
+        var sh = v.update(t, 1 / 30);
+        maxStep = Math.max(maxStep, Math.abs(sh - prevShift));
+        prevShift = sh;
+      }
+      var r = v.state();
+      r.maxStep = maxStep;
+      r.last = prevShift;
+      return r;
+    }
+    var vr = hear(VS, 'late', VL, 0.5);
+    check('timing check: lines stamped 0.5 s early → the lyrics come 0.5 s later', near(vr.target, 0.5, 0.08) && near(vr.last, vr.target), vr);
+    check('…sliding there a little at a time', vr.maxStep <= 0.6 / 30 + 1e-6, vr.maxStep);
+    vr = hear(VS, 'early', VL, -0.4);
+    check('timing check: stamped 0.4 s late → 0.4 s sooner', near(vr.target, -0.4, 0.08), vr);
+    vr = hear(VS, 'small', VL, 0.1);
+    check('timing check: 0.1 s off is left alone', vr.target === 0 && vr.last === 0, vr);
+    var other = VOICE_AT.map(function (t, i) { return t + [0.9, -0.7, 0.3, -1.1, 0.6, -0.2, 1.0, -0.9, 0.45, -0.5][i % 10]; });
+    vr = hear(VS, 'wrong', VL, 0, other);
+    check('timing check: lines that do not follow the voice (another song) are not moved', vr.target === 0 && vr.last === 0, vr);
+    var VS2 = S.vocalsync.create(VKEY);
+    VS2.song('late', VL, 80);
+    check('timing check: remembered, the lyrics start in place the next time', near(VS2.update(0, 0), 0.5, 0.08), VS2.state());
+    VS2.song('new', VL, 80);
+    check('…a song never heard starts as stamped', VS2.update(0, 0) === 0, VS2.state());
+    try { localStorage.removeItem(VKEY); } catch (e) {}
 
     S.lyrics.debounceMs = 0;
     S.lyrics.maxRetryWait = 1;
@@ -744,6 +805,25 @@
     tl(7, 120);
     D.step(0.1);
     check('a report arrives: in sync', st().synced && near(st().pos, 7.1, 0.02) && st().line === 1, st());
+
+    // The lyrics' timing checked against the singing ('autosync'): an
+    // invented song whose lines are all stamped half a second early
+    song('Voice Test', 'Invented Voices');
+    play(true);
+    tl(0, 90);
+    await settle();
+    var vfr = new Array(128), feedWE = WE ? __we.audio : S.audio.feed;
+    for (var vt = 0; vt < 3; vt += 0.05) { feedWE(voiceFrame(VOICE_AT, 0.5, S.songclock.position(D.now()) + 0.05, vfr)); D.step(0.05); }
+    check('timing check: nothing moves before enough lines are heard', st().autoShift === 0, st());
+    while (S.songclock.position(D.now()) < 70) { feedWE(voiceFrame(VOICE_AT, 0.5, S.songclock.position(D.now()) + 0.05, vfr)); D.step(0.05); }
+    s = st();
+    var vclock = S.songclock.position(D.now());
+    check('timing check: the voice heard → the lyrics come 0.5 s later', near(s.autoShift, 0.5, 0.1) && near(s.pos, vclock - s.autoShift, 0.02), [s.autoShift, s.pos, vclock]);
+    app.setValue('autosync', false);
+    D.step(0.05);
+    check('timing check off: the lyrics follow the stamps', st().autoShift === 0, st());
+    app.setValue('autosync', true);
+    sound(false);
 
     // ---------------------------------------------------------------------
     // Album colors

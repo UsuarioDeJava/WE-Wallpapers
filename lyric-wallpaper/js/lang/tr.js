@@ -194,6 +194,7 @@ Lyric.i18n.add('tr', {
   's.textcolor': 'Özel metin rengi',
   's.glowtext': 'Parıltı',
   's.lyricoffset': 'Zamanlama ayarı (saniye; sözler çok erken geliyorsa artırın)',
+  's.autosync': 'Şarkıyı dinleyerek zamanlamayı düzelt (deneysel)',
   's.audioenabled': 'Sese tepki ver',
   's.audiosensitivity': 'Genel hassasiyet',
   's.importcode': 'Kodu içe aktar (tarayıcı menüsünde oluşturulur)',

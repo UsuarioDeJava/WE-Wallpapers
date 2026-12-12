@@ -194,6 +194,7 @@ Lyric.i18n.add('hr', {
   's.textcolor': 'Prilagođena boja teksta',
   's.glowtext': 'Sjaj',
   's.lyricoffset': 'Usklađivanje vremena (sekunde; povećajte ako stihovi dolaze prerano)',
+  's.autosync': 'Ispravi vrijeme slušajući pjevanje (eksperimentalno)',
   's.audioenabled': 'Reagiraj na zvuk',
   's.audiosensitivity': 'Ukupna osjetljivost',
   's.importcode': 'Uvezi kod (izrađen u izborniku preglednika)',

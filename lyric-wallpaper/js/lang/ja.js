@@ -194,6 +194,7 @@ Lyric.i18n.add('ja', {
   's.textcolor': 'カスタム文字色',
   's.glowtext': 'グロー',
   's.lyricoffset': 'タイミング調整（秒。歌詞が早すぎるときは上げてください）',
+  's.autosync': '歌声を聴いてタイミングを補正（試験的）',
   's.audioenabled': 'オーディオに反応',
   's.audiosensitivity': '全体の感度',
   's.importcode': 'コードをインポート（ブラウザのメニューで作成）',

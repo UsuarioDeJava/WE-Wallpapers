@@ -194,6 +194,7 @@ Lyric.i18n.add('zh-cn', {
   's.textcolor': '自定义文字颜色',
   's.glowtext': '发光',
   's.lyricoffset': '时间调整（秒；歌词出现太早时调高）',
+  's.autosync': '通过聆听歌声校正时间（实验性）',
   's.audioenabled': '响应音频',
   's.audiosensitivity': '整体灵敏度',
   's.importcode': '导入代码（在浏览器菜单中生成）',

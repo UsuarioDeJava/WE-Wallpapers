@@ -194,6 +194,7 @@ Lyric.i18n.add('ro', {
   's.textcolor': 'Culoare personalizată a textului',
   's.glowtext': 'Strălucire',
   's.lyricoffset': 'Ajustarea sincronizării (secunde; măriți dacă versurile apar prea devreme)',
+  's.autosync': 'Corectează sincronizarea ascultând vocea (experimental)',
   's.audioenabled': 'Reacționează la audio',
   's.audiosensitivity': 'Sensibilitate generală',
   's.importcode': 'Importă cod (generat în meniul browserului)',

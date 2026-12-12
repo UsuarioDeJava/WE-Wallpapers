@@ -194,6 +194,7 @@ Lyric.i18n.add('pl', {
   's.textcolor': 'Własny kolor tekstu',
   's.glowtext': 'Poświata',
   's.lyricoffset': 'Korekta synchronizacji (sekundy; zwiększ, jeśli tekst pojawia się za wcześnie)',
+  's.autosync': 'Poprawiaj synchronizację, słuchając śpiewu (eksperymentalne)',
   's.audioenabled': 'Reaguj na dźwięk',
   's.audiosensitivity': 'Ogólna czułość',
   's.importcode': 'Importuj kod (wygenerowany w menu przeglądarki)',

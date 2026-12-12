@@ -34,6 +34,7 @@ It also opens directly in a browser (open `index.html`; press **M** for the sett
 - **Several monitors:** spanned across 2–4 screens (**Monitors**), the lyrics take one screen (**Screen with the lyrics**) and the others show a big "now playing" panel with the cover (the vinyl turns there too), title, artist and progress; the transitions and the round visualizers start from the lyrics screen.
 - **Media integration:** turn on **Media integration** in the Wallpaper Engine settings. That is how the wallpaper learns which song is playing (title, artist, album, cover) in Spotify, browsers and any player that shows up in the Windows media overlay. Without it the show still starts on sound, but there is no song title, no album colors and no lyrics.
 - **Song position:** players that report their position (Wallpaper Engine's media timeline) get lyrics synced to the second, seeks included. With players that don't, the timing is counted from the start of the song; **Timing adjustment** (Lyrics) moves the lyrics earlier or later.
+- **Timing fixed by ear (experimental):** LRCLIB's synced lyrics are timed by volunteers, and some come early or late by the same amount all through the song (timed for another version, or just off). With **Fix the timing by listening to the singing** (Lyrics, on by default, needs "React to audio"), the wallpaper listens for where the voice comes in (the middle of the stereo image, in the voice's range, drum hits left out) and compares it with each line's stamp; once at least 8 lines, and a third of the lines heard, agree on the same shift, and two different readings of it match, the lyrics slide by it (0.2–1.2 s, earlier or later; smaller differences are left alone). Lyrics that do not follow the voice (another song's) are not moved. The shift found is remembered for those lyrics (only their LRCLIB id and the shift, in the browser storage), so they start in place the next time. It needs a player that reports its position. **Timing adjustment** still applies on top.
 - **Internet access** for the lyrics.
 
 ## Lyrics (LRCLIB)
@@ -74,12 +75,13 @@ English lives in the code (option labels in `js/settings.js`, UI strings in `js/
 | `js/media.js` | The song playing (Wallpaper Engine media integration): title, artist, cover, album colors, timeline |
 | `js/songclock.js` | Where we are in the song, smooth between the player's position reports |
 | `js/lyrics.js` | Lyrics lookup on LRCLIB (cache, retries, title cleanup) and LRC parsing |
+| `js/vocalsync.js` | The lyrics' timing checked against the singing (how late or early each song's lines come) |
 | `js/gfx.js` | WebGL2 background (the idle looks, the show, the transition), with a Canvas 2D fallback |
 | `js/stage.js` | The lyrics layer and the song card (DOM) |
 | `js/kinetic.js`, `css/kinetic.css` | The Kinetic lyrics style (the Kinetic Lyrics engine, adapted) |
 | `js/kinwords.js` | The Kinetic style's words that act out what they mean (word lists in ten languages, the effects, the painted pictures in the letters and the photos that replace them, the whole-screen effects) |
 | `img/sky.jpg` | The sky seen in the letters of the word "sky" in the Kinetic style (any other picture kind can get a photo here too, see the word effects above) |
-| `js/audio.js` | Wallpaper Engine audio and browser capture (microphone/tab); beats |
+| `js/audio.js` | Wallpaper Engine audio and browser capture (microphone/tab); beats; each channel's levels for the timing check |
 | `js/menu.js` | Hidden menu (M key) |
 | `js/util.js` | Math, color and file path helpers |
 | `js/lang/<code>.js` | Translations, one file per language (English is in the code) |
@@ -109,7 +111,7 @@ d.stop();                      // the player stops (and the lookup goes back to 
 | Call | What it does |
 |---|---|
 | `Lyric.debug.demo(options)` | Plays the demo song and returns `{ pause(), play(), seek(seconds), position(), stop() }`. Options: `title`, `artist`, `album`, `duration` (s), `lrc` (your own **invented** lines, LRC format), `words: true` (a stamp before each word, for **Word by word**), `at` (start position, s), `timeline: false` (a player that does not report the position), `audio: false` (no fake beat), `colors` (three CSS colors for the made-up cover), `cover: false`, `found: false` (no lyrics found) |
-| `Lyric.debug.state()` | What shows now: `mode` (`idle`, `in`, `show`, `out`), `show` (0–1), `source` (what keeps the show on: `media`, `sound`, `always`), `idle` (the look in use), `image` (My image: `none`, `loading`, `ok`, `bad`), `lyrics` (the lookup: `searching`, `synced`, `plain`, `instrumental`, `notfound`, `error`), `line` and `text` (the current line), `pos` (the song position the lyrics follow, timing adjustment included), `synced` (the player reports the position), `renders` (background frames drawn so far), `loop` and `dozing` (the frame loop runs; it dozes while nothing moves)… |
+| `Lyric.debug.state()` | What shows now: `mode` (`idle`, `in`, `show`, `out`), `show` (0–1), `source` (what keeps the show on: `media`, `sound`, `always`), `idle` (the look in use), `image` (My image: `none`, `loading`, `ok`, `bad`), `lyrics` (the lookup: `searching`, `synced`, `plain`, `instrumental`, `notfound`, `error`), `line` and `text` (the current line), `pos` (the song position the lyrics follow, timing adjustment included), `autoShift` (the shift the timing check applies now, s; > 0: the lyrics come later), `synced` (the player reports the position), `renders` (background frames drawn so far), `loop` and `dozing` (the frame loop runs; it dozes while nothing moves)… |
 | `Lyric.debug.manual(true)` | Stops the automatic frames; then `Lyric.debug.step(dt)` draws one frame of `dt` seconds and moves the song clock by as much (deterministic tests and screenshots). `manual(false)` resumes |
 | `Lyric.app.setValue(key, value)` | Changes a setting, as the menu does (keys in `js/settings.js`), e.g. `Lyric.app.setValue('trigger', 'always')` |
 

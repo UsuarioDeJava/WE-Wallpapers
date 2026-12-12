@@ -194,6 +194,7 @@ Lyric.i18n.add('vi', {
   's.textcolor': 'Màu chữ tùy chỉnh',
   's.glowtext': 'Phát sáng',
   's.lyricoffset': 'Chỉnh thời gian (giây; tăng lên nếu lời hiện quá sớm)',
+  's.autosync': 'Sửa thời gian bằng cách nghe giọng hát (thử nghiệm)',
   's.audioenabled': 'Phản ứng với âm thanh',
   's.audiosensitivity': 'Độ nhạy chung',
   's.importcode': 'Nhập mã (tạo trong menu trình duyệt)',

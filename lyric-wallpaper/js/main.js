@@ -20,6 +20,7 @@
 
   var util = S.util, settings = S.settings, audio = S.audio, i18n = S.i18n, media = S.media;
   var songclock = S.songclock, lyrics = S.lyrics, stage = S.stage, menu = S.menu;
+  var vocalsync = S.vocalsync;
   var SCHEMA = settings.SCHEMA;
   var clamp = util.clamp;
   var isWE = audio.state.source === 'we';
@@ -523,6 +524,7 @@
   var vizBoost = 1;        // the smart visualizer's size, eased (bigger with no line to sing)
   var VIZ_BOOST = 1.7;
   var heard = false;   // this song has been heard (so the audio is really reaching us)
+  var autoShift = 0;   // the shift the lyrics' timing check found (vocalsync.js), eased
 
   function clockPlaying() {
     return media.state.playing && !hush;
@@ -615,8 +617,19 @@
     var on = cfg.audioenabled, sens = cfg.audiosensitivity;
     var bass = on ? Math.min(1, A.bass * sens) : 0;
 
+    // The lyrics' timing checked against the singing ('autosync'): the voice
+    // heard at each moment of the song, and the shift the lines need
+    var clockPos = songclock.position(t);
+    autoShift = 0;
+    if (cfg.autosync && on && L.status === 'synced' && L.match && lyricsTrack === m.track) {
+      vocalsync.song(L.match.id != null ? 'lrclib:' + L.match.id : L.match.track + '|' + L.match.artist, L.lines,
+        songclock.duration() || L.match.duration);
+      if (clockPlaying() && songclock.synced() && heard) vocalsync.feed(clockPos, A.left, A.right);
+      autoShift = vocalsync.update(clockPos, dt);
+    }
+
     // The song position the lyrics follow ('lyricoffset' > 0: they come later)
-    pos = songclock.position(t) - cfg.lyricoffset;
+    pos = clockPos - cfg.lyricoffset - autoShift;
     // The words on screen never go back a little (a small correction waits
     // instead); a real jump (a seek, a new song, a new offset) goes through
     if (m.track === shownTrack && cfg.lyricoffset === shownOffset && pos < shownPos && shownPos - pos < 2.5) pos = shownPos;
@@ -1118,7 +1131,7 @@
         idle: curLook, image: image.state,
         track: media.state.track, title: media.state.title, playing: media.state.playing,
         lyrics: L.status, lines: L.lines.length, line: line, text: line >= 0 ? L.lines[line].text : '',
-        pos: pos, synced: songclock.synced(), duration: ss.duration,
+        pos: pos, synced: songclock.synced(), duration: ss.duration, autoShift: autoShift,
         cover: !!cover.ready, renders: renders, frames: frames, paused: paused, manual: manual,
         loop: !!(rafId || dozeId), dozing: !!dozeId,
         fps: fpsLimit, music: music.sure, demo: !!demo

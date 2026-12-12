@@ -194,6 +194,7 @@ Lyric.i18n.add('fr', {
   's.textcolor': 'Couleur de texte personnalisée',
   's.glowtext': 'Halo',
   's.lyricoffset': 'Réglage de la synchro (secondes ; augmentez-le si les paroles arrivent trop tôt)',
+  's.autosync': 'Corriger la synchro en écoutant le chant (expérimental)',
   's.audioenabled': 'Réagir à l’audio',
   's.audiosensitivity': 'Sensibilité générale',
   's.importcode': 'Importer un code (généré dans le menu du navigateur)',

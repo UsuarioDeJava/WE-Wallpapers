@@ -9,7 +9,8 @@
  *
  * Output (state): smoothed, normalized bands (0–1), bass, volume, beat
  * detection (onBeat), treble hits (onTreble), drops (onDrop) and time spent
- * in silence.
+ * in silence; also the raw levels of each channel (left, right: the same
+ * values for a browser source), which the lyrics' timing check listens to.
  */
 (function (S) {
   'use strict';
@@ -19,6 +20,7 @@
   var PEAK_FLOOR = 0.02;
 
   var raw = new Float32Array(BANDS);
+  var rawL = new Float32Array(BANDS), rawR = new Float32Array(BANDS);
   var smooth = new Float32Array(BANDS);
   var peaks = new Float32Array(BANDS);
 
@@ -27,6 +29,8 @@
     bass: 0,
     volume: 0,
     raw: 0,
+    left: rawL,            // the raw levels of each channel (not smoothed)
+    right: rawR,
     silentFor: 0,
     treble: 0,
     lastBeat: 0,
@@ -46,10 +50,13 @@
   var DROP_LULL = 2.5;       // seconds of music without bass that make a build-up
   var DROP_COOLDOWN = 25;    // a drop at most this often
 
-  // Merge both channels into 64 bands
+  // Merge both channels into 64 bands (and keep each one)
   function feed(arr) {
     for (var i = 0; i < BANDS; i++) {
-      raw[i] = ((arr[i] || 0) + (arr[i + BANDS] || 0)) / 2;
+      var l = arr[i] || 0, r = arr[i + BANDS] || 0;
+      rawL[i] = l;
+      rawR[i] = r;
+      raw[i] = (l + r) / 2;
     }
   }
 
@@ -82,7 +89,7 @@
       var m = 0;
       for (var k = edges[b]; k < edges[b + 1] && k < freqData.length; k++) if (freqData[k] > m) m = freqData[k];
       var v = m / 255;
-      raw[b] = v * v;
+      raw[b] = rawL[b] = rawR[b] = v * v;
     }
   }
 
@@ -154,6 +161,8 @@
     release();
     if (state.source !== 'we') state.source = null;
     raw.fill(0);
+    rawL.fill(0);
+    rawR.fill(0);
     changed();
   }
 

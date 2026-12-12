@@ -194,6 +194,7 @@ Lyric.i18n.add('zh-tw', {
   's.textcolor': '自訂文字顏色',
   's.glowtext': '光暈',
   's.lyricoffset': '時間調整（秒；歌詞出現太早時調高）',
+  's.autosync': '透過聆聽歌聲校正時間（實驗性）',
   's.audioenabled': '回應音訊',
   's.audiosensitivity': '整體靈敏度',
   's.importcode': '匯入代碼（在瀏覽器選單中產生）',

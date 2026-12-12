@@ -38,6 +38,7 @@ Lyric.i18n.add('pt-pt', {
   'o.lyricanim.karaoke': 'Karaoke (a linha preenche-se à medida que é cantada)',
   'o.lyricfont.impact': 'Cartaz em negrito',
   's.lyricoffset': 'Ajuste de sincronização (segundos; aumente se a letra aparecer adiantada)',
+  's.autosync': 'Corrigir a sincronização a ouvir a voz (experimental)',
   's.kincamera': 'Câmara',
   's.kinscreen': 'Efeitos no ecrã inteiro (chuva, neve, noite, sol, relâmpago)',
   's.kinticker': 'Nome da música a passar ao fundo'

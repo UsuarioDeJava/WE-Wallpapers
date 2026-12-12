@@ -194,6 +194,7 @@ Lyric.i18n.add('sl', {
   's.textcolor': 'Barva besedila po meri',
   's.glowtext': 'Sij',
   's.lyricoffset': 'Časovna prilagoditev (sekunde; povečajte, če besedilo prihaja prezgodaj)',
+  's.autosync': 'Popravi časovanje s poslušanjem petja (poskusno)',
   's.audioenabled': 'Odzivaj se na zvok',
   's.audiosensitivity': 'Splošna občutljivost',
   's.importcode': 'Uvozi kodo (ustvarjeno v meniju brskalnika)',

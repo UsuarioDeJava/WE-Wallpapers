@@ -194,6 +194,7 @@ Lyric.i18n.add('ko', {
   's.textcolor': '사용자 지정 글자 색상',
   's.glowtext': '발광',
   's.lyricoffset': '타이밍 조정 (초; 가사가 너무 일찍 나오면 올리세요)',
+  's.autosync': '노래를 듣고 타이밍 보정 (실험적)',
   's.audioenabled': '오디오에 반응',
   's.audiosensitivity': '전체 감도',
   's.importcode': '코드 가져오기 (브라우저 메뉴에서 생성)',

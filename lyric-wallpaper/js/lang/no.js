@@ -194,6 +194,7 @@ Lyric.i18n.add('no', {
   's.textcolor': 'Egendefinert tekstfarge',
   's.glowtext': 'Glød',
   's.lyricoffset': 'Tidsjustering (sekunder; øk hvis teksten kommer for tidlig)',
+  's.autosync': 'Rett timingen ved å lytte til sangen (eksperimentell)',
   's.audioenabled': 'Reager på lyd',
   's.audiosensitivity': 'Generell følsomhet',
   's.importcode': 'Importer kode (laget i nettlesermenyen)',

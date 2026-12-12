@@ -194,6 +194,7 @@ Lyric.i18n.add('id', {
   's.textcolor': 'Warna teks kustom',
   's.glowtext': 'Pendar',
   's.lyricoffset': 'Penyesuaian waktu (detik; naikkan jika lirik muncul terlalu cepat)',
+  's.autosync': 'Perbaiki waktu dengan mendengarkan nyanyian (eksperimental)',
   's.audioenabled': 'Bereaksi terhadap audio',
   's.audiosensitivity': 'Sensitivitas umum',
   's.importcode': 'Impor kode (dibuat di menu peramban)',

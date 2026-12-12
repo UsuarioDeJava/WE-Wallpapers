@@ -194,6 +194,7 @@ Lyric.i18n.add('cs', {
   's.textcolor': 'Vlastní barva textu',
   's.glowtext': 'Záře',
   's.lyricoffset': 'Úprava časování (sekundy; zvyšte, pokud text přichází příliš brzy)',
+  's.autosync': 'Opravit časování podle zpěvu (experimentální)',
   's.audioenabled': 'Reagovat na zvuk',
   's.audiosensitivity': 'Celková citlivost',
   's.importcode': 'Importovat kód (vytvořený v nabídce prohlížeče)',

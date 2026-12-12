@@ -7,6 +7,7 @@
 			"ar-sa": {
 				"ui_audioenabled": "التفاعل مع الصوت",
 				"ui_audiosensitivity": "الحساسية العامة",
+				"ui_autosync": "تصحيح التوقيت بالاستماع إلى الغناء (تجريبي)",
 				"ui_bgspeed": "سرعة الخلفية",
 				"ui_bgstyle": "الخلفية",
 				"ui_bgstyle_aurora": "شفق قطبي بألوان الألبوم",
@@ -198,6 +199,7 @@
 			"be-by": {
 				"ui_audioenabled": "Рэагаваць на гук",
 				"ui_audiosensitivity": "Агульная адчувальнасць",
+				"ui_autosync": "Выпраўляць сінхранізацыю, слухаючы спевы (эксперыментальна)",
 				"ui_bgspeed": "Хуткасць фону",
 				"ui_bgstyle": "Фон",
 				"ui_bgstyle_aurora": "Ззянне ў колерах альбома",
@@ -389,6 +391,7 @@
 			"bg-bg": {
 				"ui_audioenabled": "Реагиране на звук",
 				"ui_audiosensitivity": "Обща чувствителност",
+				"ui_autosync": "Корекция на синхрона чрез слушане на пеенето (експериментално)",
 				"ui_bgspeed": "Скорост на фона",
 				"ui_bgstyle": "Фон",
 				"ui_bgstyle_aurora": "Сияние в цветовете на албума",
@@ -580,6 +583,7 @@
 			"cs-cz": {
 				"ui_audioenabled": "Reagovat na zvuk",
 				"ui_audiosensitivity": "Celková citlivost",
+				"ui_autosync": "Opravit časování podle zpěvu (experimentální)",
 				"ui_bgspeed": "Rychlost pozadí",
 				"ui_bgstyle": "Pozadí",
 				"ui_bgstyle_aurora": "Polární záře v barvách alba",
@@ -771,6 +775,7 @@
 			"de-de": {
 				"ui_audioenabled": "Auf Audio reagieren",
 				"ui_audiosensitivity": "Gesamtempfindlichkeit",
+				"ui_autosync": "Timing anhand des Gesangs korrigieren (experimentell)",
 				"ui_bgspeed": "Hintergrundgeschwindigkeit",
 				"ui_bgstyle": "Hintergrund",
 				"ui_bgstyle_aurora": "Polarlicht in den Albumfarben",
@@ -962,6 +967,7 @@
 			"el-gr": {
 				"ui_audioenabled": "Αντίδραση στον ήχο",
 				"ui_audiosensitivity": "Συνολική ευαισθησία",
+				"ui_autosync": "Διόρθωση χρονισμού ακούγοντας το τραγούδι (πειραματικό)",
 				"ui_bgspeed": "Ταχύτητα φόντου",
 				"ui_bgstyle": "Φόντο",
 				"ui_bgstyle_aurora": "Σέλας στα χρώματα του άλμπουμ",
@@ -1153,6 +1159,7 @@
 			"en-us": {
 				"ui_audioenabled": "React to audio",
 				"ui_audiosensitivity": "Overall sensitivity",
+				"ui_autosync": "Fix the timing by listening to the singing (experimental)",
 				"ui_bgspeed": "Background speed",
 				"ui_bgstyle": "Background",
 				"ui_bgstyle_aurora": "Aurora in the album colors",
@@ -1344,6 +1351,7 @@
 			"es-es": {
 				"ui_audioenabled": "Reaccionar al audio",
 				"ui_audiosensitivity": "Sensibilidad general",
+				"ui_autosync": "Corregir la sincronía escuchando la voz (experimental)",
 				"ui_bgspeed": "Velocidad del fondo",
 				"ui_bgstyle": "Fondo",
 				"ui_bgstyle_aurora": "Aurora con los colores del álbum",
@@ -1535,6 +1543,7 @@
 			"fr-fr": {
 				"ui_audioenabled": "Réagir à l’audio",
 				"ui_audiosensitivity": "Sensibilité générale",
+				"ui_autosync": "Corriger la synchro en écoutant le chant (expérimental)",
 				"ui_bgspeed": "Vitesse de l’arrière-plan",
 				"ui_bgstyle": "Arrière-plan",
 				"ui_bgstyle_aurora": "Aurore aux couleurs de l’album",
@@ -1726,6 +1735,7 @@
 			"hu-hu": {
 				"ui_audioenabled": "Reagálás a hangra",
 				"ui_audiosensitivity": "Általános érzékenység",
+				"ui_autosync": "Időzítés javítása az ének alapján (kísérleti)",
 				"ui_bgspeed": "A háttér sebessége",
 				"ui_bgstyle": "Háttér",
 				"ui_bgstyle_aurora": "Sarki fény az album színeiben",
@@ -1917,6 +1927,7 @@
 			"id-id": {
 				"ui_audioenabled": "Bereaksi terhadap audio",
 				"ui_audiosensitivity": "Sensitivitas umum",
+				"ui_autosync": "Perbaiki waktu dengan mendengarkan nyanyian (eksperimental)",
 				"ui_bgspeed": "Kecepatan latar",
 				"ui_bgstyle": "Latar",
 				"ui_bgstyle_aurora": "Aurora dengan warna album",
@@ -2108,6 +2119,7 @@
 			"it-it": {
 				"ui_audioenabled": "Reagisci all’audio",
 				"ui_audiosensitivity": "Sensibilità generale",
+				"ui_autosync": "Correggi la sincronia ascoltando la voce (sperimentale)",
 				"ui_bgspeed": "Velocità dello sfondo",
 				"ui_bgstyle": "Sfondo dello spettacolo",
 				"ui_bgstyle_aurora": "Aurora nei colori dell’album",
@@ -2299,6 +2311,7 @@
 			"ja-jp": {
 				"ui_audioenabled": "オーディオに反応",
 				"ui_audiosensitivity": "全体の感度",
+				"ui_autosync": "歌声を聴いてタイミングを補正（試験的）",
 				"ui_bgspeed": "背景の速さ",
 				"ui_bgstyle": "背景",
 				"ui_bgstyle_aurora": "アルバムカラーのオーロラ",
@@ -2490,6 +2503,7 @@
 			"ko-kr": {
 				"ui_audioenabled": "오디오에 반응",
 				"ui_audiosensitivity": "전체 감도",
+				"ui_autosync": "노래를 듣고 타이밍 보정 (실험적)",
 				"ui_bgspeed": "배경 속도",
 				"ui_bgstyle": "배경",
 				"ui_bgstyle_aurora": "앨범 색상의 오로라",
@@ -2681,6 +2695,7 @@
 			"nl-nl": {
 				"ui_audioenabled": "Reageren op audio",
 				"ui_audiosensitivity": "Algemene gevoeligheid",
+				"ui_autosync": "Timing corrigeren door naar de zang te luisteren (experimenteel)",
 				"ui_bgspeed": "Snelheid van de achtergrond",
 				"ui_bgstyle": "Achtergrond",
 				"ui_bgstyle_aurora": "Noorderlicht in de albumkleuren",
@@ -2872,6 +2887,7 @@
 			"nb-no": {
 				"ui_audioenabled": "Reager på lyd",
 				"ui_audiosensitivity": "Generell følsomhet",
+				"ui_autosync": "Rett timingen ved å lytte til sangen (eksperimentell)",
 				"ui_bgspeed": "Bakgrunnens hastighet",
 				"ui_bgstyle": "Bakgrunn",
 				"ui_bgstyle_aurora": "Nordlys i albumfargene",
@@ -3063,6 +3079,7 @@
 			"pl-pl": {
 				"ui_audioenabled": "Reaguj na dźwięk",
 				"ui_audiosensitivity": "Ogólna czułość",
+				"ui_autosync": "Poprawiaj synchronizację, słuchając śpiewu (eksperymentalne)",
 				"ui_bgspeed": "Prędkość tła",
 				"ui_bgstyle": "Tło",
 				"ui_bgstyle_aurora": "Zorza w kolorach albumu",
@@ -3254,6 +3271,7 @@
 			"pt-br": {
 				"ui_audioenabled": "Reagir ao áudio",
 				"ui_audiosensitivity": "Sensibilidade geral",
+				"ui_autosync": "Corrigir a sincronia ouvindo a voz (experimental)",
 				"ui_bgspeed": "Velocidade do fundo",
 				"ui_bgstyle": "Fundo",
 				"ui_bgstyle_aurora": "Aurora nas cores do álbum",
@@ -3445,6 +3463,7 @@
 			"pt-pt": {
 				"ui_audioenabled": "Reagir ao áudio",
 				"ui_audiosensitivity": "Sensibilidade geral",
+				"ui_autosync": "Corrigir a sincronização a ouvir a voz (experimental)",
 				"ui_bgspeed": "Velocidade do fundo",
 				"ui_bgstyle": "Fundo",
 				"ui_bgstyle_aurora": "Aurora nas cores do álbum",
@@ -3636,6 +3655,7 @@
 			"ro-ro": {
 				"ui_audioenabled": "Reacționează la audio",
 				"ui_audiosensitivity": "Sensibilitate generală",
+				"ui_autosync": "Corectează sincronizarea ascultând vocea (experimental)",
 				"ui_bgspeed": "Viteza fundalului",
 				"ui_bgstyle": "Fundal",
 				"ui_bgstyle_aurora": "Auroră în culorile albumului",
@@ -3827,6 +3847,7 @@
 			"ru-ru": {
 				"ui_audioenabled": "Реагировать на звук",
 				"ui_audiosensitivity": "Общая чувствительность",
+				"ui_autosync": "Исправлять синхронизацию по голосу (экспериментально)",
 				"ui_bgspeed": "Скорость фона",
 				"ui_bgstyle": "Фон",
 				"ui_bgstyle_aurora": "Сияние в цветах альбома",
@@ -4018,6 +4039,7 @@
 			"sk-sk": {
 				"ui_audioenabled": "Reagovať na zvuk",
 				"ui_audiosensitivity": "Celková citlivosť",
+				"ui_autosync": "Opraviť časovanie podľa spevu (experimentálne)",
 				"ui_bgspeed": "Rýchlosť pozadia",
 				"ui_bgstyle": "Pozadie",
 				"ui_bgstyle_aurora": "Polárna žiara vo farbách albumu",
@@ -4209,6 +4231,7 @@
 			"sl-si": {
 				"ui_audioenabled": "Odzivaj se na zvok",
 				"ui_audiosensitivity": "Splošna občutljivost",
+				"ui_autosync": "Popravi časovanje s poslušanjem petja (poskusno)",
 				"ui_bgspeed": "Hitrost ozadja",
 				"ui_bgstyle": "Ozadje",
 				"ui_bgstyle_aurora": "Severni sij v barvah albuma",
@@ -4400,6 +4423,7 @@
 			"sv-se": {
 				"ui_audioenabled": "Reagera på ljud",
 				"ui_audiosensitivity": "Övergripande känslighet",
+				"ui_autosync": "Rätta timingen genom att lyssna på sången (experimentell)",
 				"ui_bgspeed": "Bakgrundens hastighet",
 				"ui_bgstyle": "Bakgrund",
 				"ui_bgstyle_aurora": "Norrsken i albumets färger",
@@ -4591,6 +4615,7 @@
 			"tr-tr": {
 				"ui_audioenabled": "Sese tepki ver",
 				"ui_audiosensitivity": "Genel hassasiyet",
+				"ui_autosync": "Şarkıyı dinleyerek zamanlamayı düzelt (deneysel)",
 				"ui_bgspeed": "Arka plan hızı",
 				"ui_bgstyle": "Arka plan",
 				"ui_bgstyle_aurora": "Albüm renklerinde kutup ışıkları",
@@ -4782,6 +4807,7 @@
 			"uk-ua": {
 				"ui_audioenabled": "Реагувати на звук",
 				"ui_audiosensitivity": "Загальна чутливість",
+				"ui_autosync": "Виправляти синхронізацію за голосом (експериментально)",
 				"ui_bgspeed": "Швидкість тла",
 				"ui_bgstyle": "Тло",
 				"ui_bgstyle_aurora": "Сяйво в кольорах альбому",
@@ -4973,6 +4999,7 @@
 			"vi-vn": {
 				"ui_audioenabled": "Phản ứng với âm thanh",
 				"ui_audiosensitivity": "Độ nhạy chung",
+				"ui_autosync": "Sửa thời gian bằng cách nghe giọng hát (thử nghiệm)",
 				"ui_bgspeed": "Tốc độ nền",
 				"ui_bgstyle": "Nền",
 				"ui_bgstyle_aurora": "Cực quang theo màu album",
@@ -5164,6 +5191,7 @@
 			"zh-chs": {
 				"ui_audioenabled": "响应音频",
 				"ui_audiosensitivity": "整体灵敏度",
+				"ui_autosync": "通过聆听歌声校正时间（实验性）",
 				"ui_bgspeed": "背景速度",
 				"ui_bgstyle": "背景",
 				"ui_bgstyle_aurora": "专辑配色的极光",
@@ -5355,6 +5383,7 @@
 			"zh-cht": {
 				"ui_audioenabled": "回應音訊",
 				"ui_audiosensitivity": "整體靈敏度",
+				"ui_autosync": "透過聆聽歌聲校正時間（實驗性）",
 				"ui_bgspeed": "背景速度",
 				"ui_bgstyle": "背景",
 				"ui_bgstyle_aurora": "專輯配色的極光",
@@ -6491,19 +6520,26 @@
 				"fraction": true,
 				"precision": 1
 			},
-			"hdr_audio": {
+			"autosync": {
 				"order": 62,
+				"text": "ui_autosync",
+				"type": "bool",
+				"condition": "lyrics.value == true && audioenabled.value == true",
+				"value": true
+			},
+			"hdr_audio": {
+				"order": 63,
 				"text": "ui_hdr_audio",
 				"type": "text"
 			},
 			"audioenabled": {
-				"order": 63,
+				"order": 64,
 				"text": "ui_audioenabled",
 				"type": "bool",
 				"value": true
 			},
 			"audiosensitivity": {
-				"order": 64,
+				"order": 65,
 				"text": "ui_audiosensitivity",
 				"type": "slider",
 				"condition": "audioenabled.value == true",
@@ -6516,12 +6552,12 @@
 				"precision": 2
 			},
 			"hdr_screens": {
-				"order": 65,
+				"order": 66,
 				"text": "ui_hdr_screens",
 				"type": "text"
 			},
 			"screens": {
-				"order": 66,
+				"order": 67,
 				"text": "ui_screens",
 				"type": "combo",
 				"options": [
@@ -6549,7 +6585,7 @@
 				"value": "1"
 			},
 			"lyricscreen": {
-				"order": 67,
+				"order": 68,
 				"text": "ui_lyricscreen",
 				"type": "slider",
 				"condition": "screens.value != '1'",
@@ -6560,19 +6596,19 @@
 				"editable": true
 			},
 			"sidecard": {
-				"order": 68,
+				"order": 69,
 				"text": "ui_sidecard",
 				"type": "bool",
 				"condition": "screens.value != '1'",
 				"value": true
 			},
 			"hdr_advanced": {
-				"order": 69,
+				"order": 70,
 				"text": "ui_hdr_advanced",
 				"type": "text"
 			},
 			"importcode": {
-				"order": 70,
+				"order": 71,
 				"text": "ui_importcode",
 				"type": "textinput",
 				"value": ""

@@ -194,6 +194,7 @@ Lyric.i18n.add('hu', {
   's.textcolor': 'Egyéni szövegszín',
   's.glowtext': 'Ragyogás',
   's.lyricoffset': 'Időzítés igazítása (másodperc; növeld, ha a szöveg túl korán jön)',
+  's.autosync': 'Időzítés javítása az ének alapján (kísérleti)',
   's.audioenabled': 'Reagálás a hangra',
   's.audiosensitivity': 'Általános érzékenység',
   's.importcode': 'Kód importálása (a böngészőmenüben készült)',

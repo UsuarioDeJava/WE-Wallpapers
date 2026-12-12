@@ -194,6 +194,7 @@ Lyric.i18n.add('nl', {
   's.textcolor': 'Eigen tekstkleur',
   's.glowtext': 'Gloed',
   's.lyricoffset': 'Timingcorrectie (seconden; verhoog als de tekst te vroeg komt)',
+  's.autosync': 'Timing corrigeren door naar de zang te luisteren (experimenteel)',
   's.audioenabled': 'Reageren op audio',
   's.audiosensitivity': 'Algemene gevoeligheid',
   's.importcode': 'Code importeren (gemaakt in het browsermenu)',
