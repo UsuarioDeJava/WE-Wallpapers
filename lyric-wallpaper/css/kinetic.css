@@ -222,10 +222,11 @@
 .ls-kin .ws.fx-stop { color: #ff2b3a !important; -webkit-text-stroke-color: #ff2b3a !important; text-shadow: 0 0 .2em rgba(255, 30, 50, .6) !important; }
 .ls-kin .ws.fx-title { color: var(--accent) !important; -webkit-text-stroke-color: var(--accent) !important; }
 .ls-kin .fx-bw { filter: grayscale(1); transition: filter .5s; }
-/* Pictures and gradients in the letters: the word's own background, so they
-   move with it. A little padding (taken back by the margin) leaves room for
-   the letters that reach out of the word's box */
-.ls-kin .ws.fx-tex, .ls-kin .ws.fx-fire, .ls-kin .ws.fx-gold, .ls-kin .ws.fx-rainbow {
+/* Pictures in the letters (kinwords.js texture) and the rainbow gradient: the
+   word's own background, so they move with it. A little padding (taken back
+   by the margin) leaves room for the letters that reach out of the word's
+   box. Each picture has a glow of its own for contrast */
+.ls-kin .fx-tex, .ls-kin .ws.fx-rainbow {
   color: transparent !important;
   -webkit-text-fill-color: transparent;
   -webkit-text-stroke: 0 !important;
@@ -236,15 +237,22 @@
   padding: .12em .06em;
   margin: -.12em -.06em;
 }
-.ls-kin .ws.fx-tex { filter: drop-shadow(0 0 .05em rgba(0, 0, 0, .6)) drop-shadow(0 0 .18em rgba(255, 255, 255, .22)); }
-.ls-kin .ws.fx-fire { background-image: linear-gradient(to top, #ff2a00, #ff7a00 30%, #ffc531 55%, #fff3b0 75%, #ff7a00 100%); background-size: 100% 200%; filter: drop-shadow(0 0 .12em rgba(255, 110, 20, .75)); }
-.ls-kin .ws.fx-gold {
-  /* a shine (swept across once by kinwords.js) over banded metal */
-  background-image: linear-gradient(105deg, transparent 42%, rgba(255, 255, 240, .9) 50%, transparent 58%), linear-gradient(to bottom, #fff2b5, #ffd043 38%, #a86d00 52%, #f2c13a 66%, #fff0b0);
-  background-size: 300% 100%, 100% 100%;
-  background-position: 100% 0, 0 0;
-  filter: drop-shadow(0 .03em 0 #5c3a00) drop-shadow(0 0 .05em rgba(255, 200, 80, .35));
-}
+.ls-kin .fx-tex { --tex-glow: rgba(255, 255, 255, .22); filter: drop-shadow(0 0 .05em rgba(0, 0, 0, .6)) drop-shadow(0 0 .18em var(--tex-glow)); }
+.ls-kin .fx-tex-fire, .ls-kin .fx-tex-lava { --tex-glow: rgba(255, 110, 20, .75); }
+.ls-kin .fx-tex-gold { --tex-glow: rgba(255, 196, 70, .5); }
+.ls-kin .fx-tex-sunset { --tex-glow: rgba(255, 130, 140, .5); }
+.ls-kin .fx-tex-space { --tex-glow: rgba(150, 110, 255, .5); }
+.ls-kin .fx-tex-ocean { --tex-glow: rgba(60, 190, 255, .45); }
+.ls-kin .fx-tex-ice { --tex-glow: rgba(170, 225, 255, .6); }
+.ls-kin .fx-tex-storm { --tex-glow: rgba(170, 200, 255, .45); }
+.ls-kin .fx-tex-city { --tex-glow: rgba(140, 130, 255, .55); }
+.ls-kin .fx-tex-aurora { --tex-glow: rgba(70, 255, 180, .5); }
+.ls-kin .fx-tex-matrix { --tex-glow: rgba(60, 255, 120, .6); }
+.ls-kin .fx-tex-blood { --tex-glow: rgba(255, 30, 50, .55); }
+.ls-kin .fx-tex-forest { --tex-glow: rgba(120, 220, 110, .4); }
+.ls-kin .fx-tex-flowers, .ls-kin .fx-tex-glitter { --tex-glow: rgba(255, 140, 210, .5); }
+.ls-kin .fx-tex-desert { --tex-glow: rgba(255, 190, 110, .45); }
+.ls-kin .fx-tex-metal { --tex-glow: rgba(230, 240, 255, .45); }
 .ls-kin .ws.fx-rainbow { background-image: linear-gradient(90deg, #ff3b3b, #ff9a2a, #ffe23b, #3ee06d, #2ad4ff, #4d6bff, #b05bff, #ff3b3b); background-size: 200% 100%; background-repeat: repeat-x; }
 
 /* Small things that come out of a word */
@@ -253,6 +261,7 @@
 .ls-kin .fx-drop { width: .05em; height: .2em; border-radius: .05em; background: linear-gradient(rgba(190, 220, 255, 0), rgba(200, 228, 255, .95)); }
 .ls-kin .fx-flake { width: .08em; height: .08em; border-radius: 50%; background: #fff; box-shadow: 0 0 .06em #fff; }
 .ls-kin .fx-tear { width: .09em; height: .14em; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 40% 65%, #fff, #8cc8ff 65%); box-shadow: 0 0 .05em rgba(140, 200, 255, .8); }
+.ls-kin .fx-blood { width: .08em; height: .15em; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 40% 65%, #ff7070, #a3000f 65%); box-shadow: 0 0 .05em rgba(255, 40, 60, .7); }
 .ls-kin .fx-heart { font-size: .42em; color: #ff4d8d; text-shadow: 0 0 .3em rgba(255, 80, 140, .8); }
 .ls-kin .fx-note { font-size: .42em; color: color-mix(in srgb, var(--accent) 60%, white); text-shadow: 0 0 .3em color-mix(in srgb, var(--accent) 70%, transparent); }
 .ls-kin .fx-speed { left: -.95em; width: .8em; height: .045em; border-radius: .03em; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .85)); transform-origin: 100% 50%; }

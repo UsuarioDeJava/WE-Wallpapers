@@ -911,6 +911,28 @@
       ph1.marks[1] === 'scatter' && ph1.marks[2] === 'scatter' && ph1.marks[4] === 'bw' && ph2.marks[3] === 'right' &&
       ph2.marks[5] === 'slow' && ph3.marks[2] === 'right' && ph3.marks[6] === 'turnaround' && ph4.title[0] && ph4.title[1] &&
       !ph4.title[2], [ph1, ph2, ph3, ph4]);
+    // pictures in the letters: 20 of them, each painted (original art) unless
+    // the wallpaper's img/ folder has a photo of the same name
+    check('word effects: black is black in every language (preto, negro…)', wk('preto') === 'color:black' &&
+      wk('preta') === 'color:black' && wk('negro') === 'color:black' && wk('negra') === 'color:black' && wk('black') === 'color:black',
+      [wk('preto'), wk('negro')]);
+    check('word effects: the picture words, in many languages', wk('lava') === 'lava' && wk('pedra') === 'stone' &&
+      wk('floresta') === 'forest' && wk('flores') === 'flowers' && wk('entardecer') === 'sunset' && wk('tempestade') === 'storm' &&
+      wk('cidade') === 'city' && wk('オーロラ') === 'aurora' && wk('deserto') === 'desert' && wk('glitter') === 'glitter' &&
+      wk('aço') === 'metal' && wk('matrix') === 'matrix' && wk('sangue') === 'blood' && wk('nuvem') === 'cloud' &&
+      wk('oceano') === 'ocean' && wk('바다를') === 'ocean' && wk('onda') === 'wave' && wk('fogo') === 'fire' && wk('ouro') === 'gold' &&
+      wk('gelo') === 'ice' && wk('relâmpago') === 'lightning' && wk('sol') === 'sun',
+      [wk('lava'), wk('pedra'), wk('entardecer'), wk('aço'), wk('바다를'), wk('onda')]);
+    var ph5 = ph('Ao pôr do sol nas luzes da cidade'.split(' '), ''), ph6 = ph('under the northern lights'.split(' '), '');
+    check('word effects: picture phrases (pôr do sol, luzes da cidade, northern lights)', ph5.marks[1] === 'sunset' &&
+      ph5.marks[3] === 'sunset' && ph5.marks[5] === 'city' && ph5.marks[7] === 'city' && ph6.marks[2] === 'aurora' &&
+      ph6.marks[3] === 'aurora', [ph5, ph6]);
+    var KW = Lyric.kinwords;
+    KW.prepare([['Lava', 'flows'], ['under', 'the', 'northern', 'lights']]);
+    for (var pw = 0; pw < 40 && !(KW.ready('lava') && KW.ready('aurora')); pw++) await sleep(150);
+    check('word effects: a new song\'s pictures are painted ahead of time', KW.ready('lava') && KW.ready('aurora'), pw);
+    var texBad = KW.TEXTURES.filter(function (k) { return !/^data:image\/jpeg/.test(KW.paint(k)); });
+    check('word effects: all 20 pictures paint', KW.TEXTURES.length === 20 && !texBad.length, texBad);
     var KSET = { kinmotion: 'smooth', kinlayout: 'auto', kinchaos: 0, kincamera: 'off', kinreact: 100, kinwords: true, kinscreen: true,
       kincarry: false, kinchoreo: false, kinflashes: true, kinlight: true, kinticker: false };
     KN.apply(KSET);
@@ -931,8 +953,9 @@
     kstep(4.6);
     var morphEl = document.querySelector('.ls-kin .fx-morph'), skyEl = document.querySelector('.ls-kin .ws.fx-tex');
     var skyCs = skyEl && getComputedStyle(skyEl);
-    check('word effects: "turn" becomes "stone"; the sky is in the letters of its word (no canvas)', !!morphEl &&
-      morphEl.textContent === 'stone' && document.querySelectorAll('.ls-kin .fx-gone').length === 2 && KN.state().textured === 1 &&
+    check('word effects: "turn" becomes "stone" made of stone; the sky is in the letters of its word (no canvas)', !!morphEl &&
+      morphEl.textContent === 'stone' && morphEl.classList.contains('fx-tex-stone') &&
+      document.querySelectorAll('.ls-kin .fx-gone').length === 2 && KN.state().textured === 2 &&
       !!skyCs && /sky\.jpg/.test(skyCs.backgroundImage) && /text/.test(skyCs.backgroundClip || skyCs.webkitBackgroundClip) &&
       !document.querySelector('.ls-kin canvas.ls-kin-sky'), [KN.state(), skyCs && skyCs.backgroundPosition]);
     kstep(5.6);
@@ -966,7 +989,7 @@
     await sleep(300);
     var spEl = Array.prototype.find.call(document.querySelectorAll('.ls-kin .ws.fx-tex'), function (e) { return e.textContent === 'space'; });
     check('word effects: "space" shows a painted nebula in its letters', !!spEl &&
-      /^url\("data:image\/jpeg/.test(spEl.style.backgroundImage), spEl ? spEl.style.backgroundImage.slice(0, 40) : KN.state());
+      /url\("data:image\/jpeg/.test(spEl.style.backgroundImage), spEl ? spEl.style.backgroundImage.slice(0, 80) : KN.state());
     // whole-screen effects off: the words still act out, the screen stays clear
     KN.apply(Object.assign({}, KSET, { kinscreen: false }));
     KN.setLines([{ t: 1, text: 'Rain and snow tonight' }, { t: 6, text: '' }]);

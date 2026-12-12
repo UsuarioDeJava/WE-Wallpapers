@@ -1,9 +1,9 @@
 /*
  * Lyric Stage — words that act out what they mean, for the "Kinetic" lyrics
  * style (js/kinetic.js). A word that falls drops, a word that burns flickers,
- * "sky" and "space" show a picture through their letters, "turn to stone"
- * turns into "stone"; a few words also reach the whole screen (rain, snow,
- * night, sun, lightning). The words are recognized in the languages songs
+ * "sky", "space", "ocean", "lava"… show a picture in their letters, "turn to
+ * stone" turns into "stone" made of stone; a few words also reach the whole
+ * screen (rain, snow, night, sun, lightning). The words are recognized in the languages songs
  * are most often sung in: English, Portuguese, Spanish, French, Italian,
  * German, Russian, Japanese, Korean and Chinese.
  *
@@ -13,7 +13,9 @@
  * already on, and moves when the word is sung (ctx.delay later).
  *
  * API (kinetic.js): kindOf(word), phrases(words, title) → { marks, title,
- * morph }, play(span, ctx), morph(span, ctx), morphPlan(words).
+ * morph }, play(span, ctx), morph(span, ctx), morphPlan(words), prepare(lines)
+ * (a new song: its pictures painted ahead of time), reset(); for tests:
+ * paint(kind), ready(kind), TEXTURES.
  * ctx: { delay (ms until sung), hold (s the word lasts), react (0–2), flashes,
  * screen (whole-screen effects allowed), root, under, over (the layers behind
  * and in front of the words), light (the accent light), flash(x, y), line
@@ -34,15 +36,63 @@
       'space galaxy galaxies universe cosmos cosmic espaço universo galáxia galáxias cosmo cósmico espacio galaxia ' +
       'espace univers galaxie spazio galassia weltall weltraum universum kosmos космос вселенная галактика 宇宙 銀河 ' +
       '우주* 은하* 银河 太空 星系',
+    // more pictures in the letters
+    ocean:
+      'ocean oceans sea seas tide oceano oceanos mar mares maré océano océanos marea océan océans mer marée mare oceani ' +
+      'ozean meer flut океан море 海* 바다* 海洋 大海',
+    lava:
+      'lava lavas magma volcano volcanoes molten eruption vulcão vulcões erupção volcán volcanes erupción volcan ' +
+      'éruption vulcano vulkan vulkane вулкан лава магма 溶岩 火山 マグマ 용암* 화산* 岩浆',
+    stone:
+      'stone stones rock rocks boulder pedra pedras rocha rochas piedra piedras roca rocas pierre pierres roche rocher ' +
+      'pietra pietre roccia sasso stein steine fels felsen камень камни скала 石 岩 돌 돌이 돌을 바위* 石头 岩石',
+    forest:
+      'forest forests woods jungle tree trees floresta florestas árvore árvores selva selvas bosque bosques árbol ' +
+      'árboles forêt forêts arbre arbres foresta foreste bosco albero alberi wald wälder baum bäume лес леса дерево ' +
+      'деревья 森 林 木 숲* 나무* 森林 树 树林',
+    flowers:
+      'flower flowers bloom blooming blossom blossoms garden petals flor flores florescer jardim jardins pétalas ' +
+      'florecer jardín pétalos fleur fleurs fleurir jardin pétales fiore fiori giardino petali blume blumen blüte ' +
+      'blüten garten цветы цветок цветёт сад 花* 桜 꽃* 정원* 花园 花朵',
+    sunset:
+      'sunset sunsets dusk twilight sundown entardecer crepúsculo poente ocaso atardecer anochecer crépuscule ' +
+      'tramonto crepuscolo sonnenuntergang dämmerung abendrot закат сумерки 夕日 夕焼け* 黄昏 노을* 석양* 日落 夕阳 晚霞',
+    storm:
+      'storm storms stormy thunderstorm tempest tempestade tempestades tormenta tormentas tempestad tempête tempêtes ' +
+      'orage orages tempesta temporale sturm gewitter unwetter буря гроза шторм 嵐 폭풍* 风暴 暴风雨',
+    city:
+      'city cities town downtown street streets cidade cidades rua ruas ciudad ciudades calle calles ville villes rue ' +
+      'rues città strada strade stadt städte straße straßen город города улица улицы 街 都会 都市 도시* 거리* 城市 街道',
+    aurora: 'aurora auroras aurore polarlicht nordlicht オーロラ 오로라* 极光 極光',
+    desert:
+      'desert deserts dune dunes sand sands deserto desertos duna dunas areia desierto desiertos arena arenas désert ' +
+      'déserts sable sabbia wüste düne dünen пустыня песок дюны 砂漠 砂 사막* 모래* 沙漠 沙子',
+    glitter:
+      'glitter glittering sparkle sparkles sparkling shimmer shimmering diamond diamonds glamour purpurina brilhante ' +
+      'brilhantes diamante diamantes escarcha brillante brillantes paillettes diamant diamants scintille brillantini ' +
+      'diamanti glitzer glitzern glitzert funkeln diamanten блёстки блеск бриллиант алмаз キラキラ ダイヤ* 반짝* 다이아* ' +
+      '闪闪 钻石 闪亮',
+    metal:
+      'metal metals metallic steel iron chrome metálico aço ferro cromo acero hierro métal acier fer metallo acciaio ' +
+      'metall stahl eisen chrom металл сталь железо 金属 鋼 鉄 鋼鉄 쇠 강철* 금속* 钢 铁 钢铁',
+    matrix:
+      'matrix code codes digital binary hacker hack cyber virtual pixel pixels código códigos binário binária binario ' +
+      'binaria binaire numérique codice digitale binär код цифровой матрица コード デジタル 코드* 디지털* 代码 数字',
+    blood:
+      'blood bloody bleed bleeding bled sangue sangrar sangrando sangra sangre sangrienta sangriento saigne saigner ' +
+      'sanguinare sanguina blut blutet bluten кровь кровавый 血 피 피가 피를 鲜血 流血',
+    cloud:
+      'cloud clouds cloudy nuvem nuvens nublado nube nubes nuage nuages nuageux nuvola nuvole nuvoloso wolke wolken ' +
+      'bewölkt облако облака тучи туча 雲* 구름* 云 云朵 乌云',
     sun:
-      'sun suns sunshine sunlight sunrise sunset sunny sol sóis ensolarado soleil sole sonne sonnenschein солнце солнца ' +
+      'sun suns sunshine sunlight sunrise sunny sol sóis ensolarado soleil sole sonne sonnenschein солнце солнца ' +
       'солнечный 太陽* 日差し 阳光 陽光 太阳* 태양* 햇살* 햇빛*',
     moon: 'moon moonlight lua luar luna lune mond mondlicht луна 月* 달 달이 달을 달빛* 月亮 月光',
     star: 'star stars starry starlight estrela estrelas estrella estrellas étoile étoiles stella stelle stern sterne звезда звёзды 星* 별 별이 별을 별빛* 星星 星光',
     light:
-      'light lights shine shines shining glow glowing bright brighter luz luzes brilha brilhar brilho brilhando luces'+
-'brilla brillar brillo lumière lumières brille briller luce luci brillare licht lichter leuchten leuchtet glanz'+
-'свет сияние сияет светит 光* 輝* 빛 빛이 빛을 빛나* 光芒 闪耀 亮',
+      'light lights shine shines shining glow glowing bright brighter luz luzes brilha brilhar brilho brilhando luces ' +
+      'brilla brillar brillo lumière lumières brille briller luce luci brillare licht lichter leuchten leuchtet glanz ' +
+      'свет сияние сияет светит 光* 輝* 빛 빛이 빛을 빛나* 光芒 闪耀 亮',
     lightup:
       'acender acende acendeu acendo ilumina iluminar iluminou encender enciende encendió allume allumer illumine ' +
       'accendi accende illumina aufleuchten зажги зажигай 灯す 켜* 点亮',
@@ -54,19 +104,18 @@
     rain: 'rain rains raining rainy raindrop raindrops chuva chuvas chove chovendo garoa lluvia llueve lloviendo pluie pleut pleuvoir pioggia piove regen regnet дождь дожди 雨* 비 비가 비를 下雨',
     snow: 'snow snowing snowflake snowflakes snowy neve nevando nevasca nieve nieva neige neiger nevica schnee schneit снег снежинка 雪* 눈송이* 눈꽃* 下雪',
     ice:
-      'ice icy frozen freeze freezing cold colder gelo gelado gelada congelado congelada congelar frio fria hielo'+
-'helado helada frío fría glace glacé glacée gelé gelée froid froide ghiaccio ghiacciato freddo fredda eisig'+
-'gefroren kalt kälte лёд ледяной замёрз холод холодно 氷* 凍* 冷たい 寒い 얼음* 얼어* 차가운* 추워* 冰 冰冷 冻 冷',
+      'ice icy frozen freeze freezing cold colder gelo gelado gelada congelado congelada congelar frio fria hielo ' +
+      'helado helada frío fría glace glacé glacée gelé gelée froid froide ghiaccio ghiacciato freddo fredda eisig ' +
+      'gefroren kalt kälte лёд ледяной замёрз холод холодно 氷* 凍* 冷たい 寒い 얼음* 얼어* 차가운* 추워* 冰 冰冷 冻 冷',
     fire:
       'fire fires burn burns burning burned flame flames blaze inferno fogo chama chamas queima queimando queimar ' +
       'incêndio fuego llamas quema quemando arde incendio feu flamme flammes brûle brûler incendie fuoco fiamma fiamme ' +
       'brucia bruciare feuer flammen brennt brennen огонь пламя горю горит пожар 火* 炎* 燃え* 불 불이 불꽃* 불타* 火焰 燃烧',
     lightning:
-      'lightning thunder thunderstorm storm bolt raio raios trovão trovões relâmpago tempestade rayo rayos trueno ' +
-      'relámpago tormenta éclair foudre tonnerre orage tempête fulmine tuono lampo temporale tempesta blitz donner ' +
-      'gewitter sturm молния гром гроза буря 雷* 稲妻 嵐 번개* 천둥* 폭풍* 闪电 打雷 风暴',
+      'lightning thunder bolt raio raios trovão trovões relâmpago relâmpagos rayo rayos trueno relámpago éclair ' +
+      'foudre tonnerre fulmine tuono lampo blitz donner молния гром 雷* 稲妻 번개* 천둥* 闪电 打雷',
     wind: 'wind winds windy breeze hurricane vento ventos brisa ventania furacão viento sopla huracán vent brise souffle ouragan brezza soffia uragano weht ветер ветра ураган 風* 바람* 风 狂风',
-    wave: 'wave waves ocean oceans sea seas tide surf onda ondas oceano mar maré ola olas océano marea vague vagues océan mer marée mare welle wellen ozean meer flut волна волны океан море 波* 海* 파도* 바다* 波浪 海洋 大海',
+    wave: 'wave waves surf onda ondas ola olas vague vagues welle wellen волна волны 波* 파도* 波浪',
     rainbow: 'rainbow rainbows colors colours colorful arcoíris cores colorido colorida colores arcenciel couleurs coloré arcobaleno colori colorato regenbogen farben bunt радуга цвета разноцветный 虹* 무지개* 彩虹 彩色',
     gold: 'gold golden money cash rich ouro dourado dourada dinheiro grana rico rica oro dorado dorada dinero doré dorée riche dorato soldi ricco geld reich золото золотой деньги богатый 金* お金 금 금빛* 돈 부자* 黄金 钱 金色',
     neon: 'neon neons néon neón неон ネオン 네온* 霓虹',
@@ -119,16 +168,16 @@
     left: 'left esquerda izquierda gauche sinistra links лево налево 左 왼쪽* 左边',
     fly: 'fly flying flew flies wings soar soaring voar voa voo voando voou asas volar vuela vuelo volando alas voler vole envoler envole ailes volare vola volo ali fliegen fliegt flieg flügel лететь лечу летать летим крылья 飛* 翼 날아* 날개* 飞 飞翔 翅膀',
     fall:
-      'fall falls falling fell fallen drop drops dropping dropped down sink sinking sank crash crashing crashed'+
-'gravity collapse cair cai caio caiu caindo caí caímos desabar desaba desabou afundar afunda afundo'+
-'afundando chão abaixo caer cae caigo cayó cayendo caída caídas abajo hundir hundo hunde tomber tombe tombé'+
-'tombant chute couler bas cadere cade cado caduto caduta cadendo giù fällt fiel fallend sinken sinkt runter'+
-'hinunter absturz падать падаю падает упал упала упали вниз падение 落ちる 落ちて 落ち 落下 墜落 坠落 掉 떨어*',
+      'fall falls falling fell fallen drop drops dropping dropped down sink sinking sank crash crashing crashed ' +
+      'gravity collapse cair cai caio caiu caindo caí caímos desabar desaba desabou afundar afunda afundo ' +
+      'afundando chão abaixo caer cae caigo cayó cayendo caída caídas abajo hundir hundo hunde tomber tombe tombé ' +
+      'tombant chute couler bas cadere cade cado caduto caduta cadendo giù fällt fiel fallend sinken sinkt runter ' +
+      'hinunter absturz падать падаю падает упал упала упали вниз падение 落ちる 落ちて 落ち 落下 墜落 坠落 掉 떨어*',
     rise:
-      'rise rises rising rose risen up high higher highest float floating lift lifted climb climbing subir sobe subo'+
-'subiu subindo alto alta altos altura flutuar flutua flutuando levantar levanta levantou ergue arriba sube subió'+
-'flotar flota monter haut haute salire steigen steigt hoch oben schweben вверх взлёт высоко 上がる 上へ'+
-'舞い上がる 升 起飞 올라* 높이*',
+      'rise rises rising rose risen up high higher highest float floating lift lifted climb climbing subir sobe subo ' +
+      'subiu subindo alto alta altos altura flutuar flutua flutuando levantar levanta levantou ergue arriba sube subió ' +
+      'flotar flota monter haut haute salire steigen steigt hoch oben schweben вверх взлёт высоко 上がる 上へ ' +
+      '舞い上がる 升 起飞 올라* 높이*',
     spin:
       'spin spins spinning spun turn turns turning turned around twist twisting round roll rolling circle circles ' +
       'world whirl spiral revolve girar gira giro girando girou rodar roda rodando rodopio voltas mundo redor vuelta ' +
@@ -145,11 +194,11 @@
       'exploser explose explosé bombe boum esplodere esplode esplosione explodieren explodiert knall взрыв взорвать бомба ' +
       'бум 爆発 爆弾 爆炸 炸弹 爆 폭발* 터져* 펑',
     small:
-      'whisper whispers whispering quiet small little soft softly shh tiny silent silence sussurro sussurra sussurrar'+
-'sussurrando baixinho silêncio pequeno pequena pequenino quieto quieta calado calada susurro susurra susurrar'+
-'pequeño pequeña callado callada bajito murmure murmurer chuchote chuchoter petit petite doucement sussurrare'+
-'piccolo piccola silenzio flüstern flüstert leise klein kleine stille шёпот шепчу тихо тишина маленький'+
-'маленькая ささやき 囁く 静か 小さな 小さい 低语 安静 속삭* 조용* 작은',
+      'whisper whispers whispering quiet small little soft softly shh tiny silent silence sussurro sussurra sussurrar ' +
+      'sussurrando baixinho silêncio pequeno pequena pequenino quieto quieta calado calada susurro susurra susurrar ' +
+      'pequeño pequeña callado callada bajito murmure murmurer chuchote chuchoter petit petite doucement sussurrare ' +
+      'piccolo piccola silenzio flüstern flüstert leise klein kleine stille шёпот шепчу тихо тишина маленький ' +
+      'маленькая ささやき 囁く 静か 小さな 小さい 低语 安静 속삭* 조용* 작은',
     big:
       'loud louder big bigger huge giant massive everything enorme gigante grande tudo sempre todo siempre énorme géant ' +
       'grand tout toujours tutto riesig groß alles immer громко огромный всё 大きな 全部 大声 巨大 一切 커다란* 전부*',
@@ -164,9 +213,9 @@
       'larga despacio longue lent lente lentement attendre attends lungo lunga aspettare aspetto lang lange langsam ' +
       'warten warte долго медленно жду ждать 長い ゆっくり 待って 待つ 慢 漫长 等待 길게* 천천히* 기다려*',
     pulse:
-      'heart hearts love loving beat beating pulse alive coração amor amo pulsa pulsando batida vivo viva corazón'+
-'latido latiendo cœur coeur amour aime battre vivant cuore amore batte battito herz liebe lieb schlag'+
-'lebendig сердце любовь люблю живой 心 愛 鼓動 心臓 爱 心跳 심장* 사랑* 두근*',
+      'heart hearts love loving beat beating pulse alive coração amor amo pulsa pulsando batida vivo viva corazón ' +
+      'latido latiendo cœur coeur amour aime battre vivant cuore amore batte battito herz liebe lieb schlag ' +
+      'lebendig сердце любовь люблю живой 心 愛 鼓動 心臓 爱 心跳 심장* 사랑* 두근*',
   };
   // Color names take their color
   const COLORS = {
@@ -178,7 +227,7 @@
     '#a65bff': 'purple violet roxo roxa púrpura morado morada violeta viola lila фиолетовый 紫* 보라*',
     '#ff6fb5': 'pink rosa rose розовый ピンク 분홍* 粉红 粉紅',
     '#ffffff': 'white branco branca blanco blanca blanc blanche bianco bianca weiß белый белая 白* 하얀* 白',
-    black: 'black noir noire nero nera schwarz чёрный черный 黒* 검은* 黑',
+    black: 'black preto preta negro negra noir noire nero nera schwarz чёрный черный 黒* 검은* 黑',
     '#c9d1dc': 'silver gray grey prata cinza cinzento plata gris argent grigio argento silber grau серебро серый 銀* 灰色 은빛* 회색* 银 灰',
   };
 
@@ -278,6 +327,18 @@
     [['ancora', 'e', 'ancora'], 'overover', 'last'],
     [['immer', 'wieder'], 'overover', 'last'],
     [['снова', 'и', 'снова'], 'overover', 'last'],
+    [['pôr|por', 'do', 'sol'], 'sunset', 'all'],
+    [['puesta', 'de|del', 'sol'], 'sunset', 'all'],
+    [['coucher', 'de|du', 'soleil'], 'sunset', 'all'],
+    [['golden', 'hour'], 'sunset', 'all'],
+    [['hora', 'dourada'], 'sunset', 'all'],
+    [['city', 'lights'], 'city', 'all'],
+    [['luzes', 'da', 'cidade'], 'city', 'all'],
+    [['luces', 'de', 'la', 'ciudad'], 'city', 'all'],
+    [['northern|southern', 'lights'], 'aurora', 'all'],
+    [['aurora', 'boreal|austral'], 'aurora', 'all'],
+    [['aurore', 'boréale|australe'], 'aurora', 'all'],
+    [['северное', 'сияние'], 'aurora', 'all'],
     [['upside', 'down'], 'upside', 'all'],
     [['de', 'cabeça|cabeca', 'para|pra', 'baixo'], 'upside', 'all'],
     [['вверх', 'ногами'], 'upside', 'all'],
@@ -457,10 +518,14 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Pictures seen through the letters (sky, space): the word's own background,
-  // clipped to its letters, so it moves, turns and zooms with the word. The
-  // picture is shown smaller than the word's box allows (a wide piece fits in
-  // a short word), from a random spot each time.
+  // Pictures in the letters (sky, space, fire, ocean…): the word's own
+  // background, clipped to its letters, so it moves, turns and zooms with the
+  // word. The picture is shown smaller than the word's box allows (a wide
+  // piece fits in a short word), from a random spot each time.
+  // Each picture is painted once (original art, nothing from outside), ahead
+  // of time when the song's lyrics arrive (prepare). A photo of the same name
+  // in the wallpaper's img/ folder (img/fire.jpg, .png or .webp) takes its
+  // place: img/sky.jpg is one.
   // ---------------------------------------------------------------------------
   const base = (() => {
     try {
@@ -469,64 +534,573 @@
       return '';
     }
   })();
-  const TEX = { sky: base + 'img/sky.jpg', space: null };
+  const TEXTURES = [
+    'sky', 'space', 'fire', 'ocean', 'lava', 'gold', 'stone', 'ice', 'forest', 'flowers',
+    'sunset', 'storm', 'city', 'aurora', 'desert', 'glitter', 'metal', 'matrix', 'blood', 'cloud',
+  ];
+  const IS_TEX = new Set(TEXTURES);
   // How many word heights tall the picture is shown
   const TEX_SIZE = 2.4;
-  // Space: a nebula and stars, painted once (original, no outside picture).
-  // Bright enough all over that every letter reads
-  function spaceTexture() {
-    if (TEX.space) return TEX.space;
-    const c = document.createElement('canvas'),
-      w = (c.width = 1024),
-      h = (c.height = 640),
-      x = c.getContext('2d');
-    const g = x.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, '#22125a');
-    g.addColorStop(0.5, '#151552');
-    g.addColorStop(1, '#0c245e');
-    x.fillStyle = g;
-    x.fillRect(0, 0, w, h);
-    x.globalCompositeOperation = 'lighter';
-    const COL = ['150,70,255', '60,130,255', '255,80,190', '60,220,255', '255,130,90'];
-    for (let k = 0; k < 56; k++) {
-      const px = Math.random() * w,
-        py = Math.random() * h,
-        rr = rnd(0.08, 0.26) * w,
-        col = COL[k % COL.length],
-        gr = x.createRadialGradient(px, py, 0, px, py, rr);
-      gr.addColorStop(0, 'rgba(' + col + ',' + rnd(0.1, 0.24).toFixed(2) + ')');
-      gr.addColorStop(1, 'rgba(' + col + ',0)');
-      x.fillStyle = gr;
-      x.fillRect(px - rr, py - rr, rr * 2, rr * 2);
-    }
-    for (let i = 0; i < 2000; i++) {
-      const s = Math.random() ** 3 * 1.8 + 0.4;
-      x.fillStyle = 'rgba(255,255,255,' + rnd(0.3, 1).toFixed(2) + ')';
-      x.fillRect(Math.random() * w, Math.random() * h, s, s);
-    }
-    for (let i = 0; i < 40; i++) {
-      const px = Math.random() * w,
-        py = Math.random() * h,
-        rr = rnd(4, 14),
-        gr = x.createRadialGradient(px, py, 0, px, py, rr);
-      gr.addColorStop(0, 'rgba(255,255,255,1)');
-      gr.addColorStop(0.3, 'rgba(200,220,255,0.5)');
-      gr.addColorStop(1, 'rgba(0,0,0,0)');
-      x.fillStyle = gr;
-      x.fillRect(px - rr, py - rr, rr * 2, rr * 2);
-    }
-    TEX.space = c.toDataURL('image/jpeg', 0.9);
-    return TEX.space;
+  const PW = 800,
+    PH = 500;
+
+  // The photos: kind → { url, aspect } when found, null when not, 'wait'
+  // while looking (once per kind)
+  const PHOTO = {};
+  function probe(kind) {
+    if (kind in PHOTO) return;
+    PHOTO[kind] = 'wait';
+    const exts = ['jpg', 'png', 'webp'];
+    const next = (i) => {
+      if (i >= exts.length) {
+        PHOTO[kind] = null;
+        return;
+      }
+      const url = base + 'img/' + kind + '.' + exts[i],
+        im = new Image();
+      im.onload = () => (PHOTO[kind] = { url, aspect: im.naturalWidth / im.naturalHeight || 1.6 });
+      im.onerror = () => next(i + 1);
+      im.src = url;
+    };
+    next(0);
   }
-  function texture(el, which) {
-    const src = which === 'space' ? spaceTexture() : TEX.sky,
-      aspect = which === 'space' ? 1.6 : 1.78;
+
+  // Painting helpers (x: the 2D context, PW × PH)
+  function fill(x, stops, x0, y0, x1, y1, box) {
+    const g = x.createLinearGradient(x0, y0, x1, y1);
+    stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c));
+    x.fillStyle = g;
+    x.fillRect(...(box || [0, 0, PW, PH]));
+  }
+  function blob(x, px, py, r, rgb, a) {
+    const g = x.createRadialGradient(px, py, 0, px, py, r);
+    g.addColorStop(0, 'rgba(' + rgb + ',' + a + ')');
+    g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    x.fillStyle = g;
+    x.fillRect(px - r, py - r, r * 2, r * 2);
+  }
+  // n soft blobs of the colors, radius r0–r1, opacity a0–a1, in the box
+  function blobs(x, n, cols, r0, r1, a0, a1, box) {
+    const [bx, by, bw, bh] = box || [0, 0, PW, PH];
+    for (let i = 0; i < n; i++)
+      blob(x, bx + Math.random() * bw, by + Math.random() * bh, rnd(r0, r1), cols[i % cols.length], rnd(a0, a1).toFixed(2));
+  }
+  function dots(x, n, cols, s0, s1, box) {
+    const [bx, by, bw, bh] = box || [0, 0, PW, PH];
+    for (let i = 0; i < n; i++) {
+      const s = rnd(s0, s1);
+      x.fillStyle = cols[i % cols.length];
+      x.fillRect(bx + Math.random() * bw, by + Math.random() * bh, s, s);
+    }
+  }
+  // Glints: a bright core with a soft halo (and a cross for the big ones)
+  function glints(x, n, r0, r1, rgb) {
+    for (let i = 0; i < n; i++) {
+      const px = Math.random() * PW,
+        py = Math.random() * PH,
+        r = rnd(r0, r1);
+      blob(x, px, py, r, '255,255,255', 1);
+      blob(x, px, py, r * 2.2, rgb || '200,220,255', 0.45);
+      if (r > 6) {
+        x.strokeStyle = 'rgba(255,255,255,.7)';
+        x.lineWidth = 1;
+        x.beginPath();
+        x.moveTo(px - r * 3, py);
+        x.lineTo(px + r * 3, py);
+        x.moveTo(px, py - r * 3);
+        x.lineTo(px, py + r * 3);
+        x.stroke();
+      }
+    }
+  }
+  // Fine noise over the whole picture
+  function grain(x, amt) {
+    const d = x.getImageData(0, 0, PW, PH),
+      p = d.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const n = (Math.random() - 0.5) * amt;
+      p[i] += n;
+      p[i + 1] += n;
+      p[i + 2] += n;
+    }
+    x.putImageData(d, 0, 0);
+  }
+  // A jagged line from (x0, y0) going down, for cracks and bolts
+  function jag(x, x0, y0, len, step, spread) {
+    x.beginPath();
+    x.moveTo(x0, y0);
+    let px = x0,
+      py = y0;
+    while (py < y0 + len) {
+      px += rnd(-spread, spread);
+      py += rnd(step * 0.5, step);
+      x.lineTo(px, py);
+    }
+    x.stroke();
+  }
+  // Wavy lines across the picture
+  function waves(x, n, rgba, w0, w1, amp, box) {
+    const [bx, by, bw, bh] = box || [0, 0, PW, PH];
+    for (let i = 0; i < n; i++) {
+      const y0 = by + Math.random() * bh,
+        f = rnd(0.008, 0.03),
+        ph = Math.random() * 7,
+        a = rnd(amp * 0.4, amp);
+      x.strokeStyle = rgba;
+      x.lineWidth = rnd(w0, w1);
+      x.beginPath();
+      for (let px = bx - 10; px <= bx + bw + 10; px += 8) x.lineTo(px, y0 + Math.sin(px * f + ph) * a);
+      x.stroke();
+    }
+  }
+  function clouds(x, n, a0, a1, box) {
+    const [bx, by, bw, bh] = box || [0, 0, PW, PH];
+    for (let i = 0; i < n; i++) {
+      const cx = bx + Math.random() * bw,
+        cy = by + Math.random() * bh,
+        s = rnd(40, 110);
+      blob(x, cx, cy + s * 0.35, s * 1.3, '120,150,190', (a0 * 0.35).toFixed(2));
+      for (let k = 0; k < 7; k++) blob(x, cx + rnd(-s, s), cy + rnd(-s * 0.35, s * 0.25), s * rnd(0.45, 0.8), '255,255,255', rnd(a0, a1).toFixed(2));
+    }
+  }
+
+  const PAINT = {
+    sky(x) {
+      fill(x, ['#3d8fe0', '#6fb4f2', '#b4dcff'], 0, 0, 0, PH);
+      clouds(x, 9, 0.35, 0.6);
+    },
+    cloud(x) {
+      fill(x, ['#8fbfe8', '#c4e0f7'], 0, 0, 0, PH);
+      clouds(x, 22, 0.45, 0.75);
+      grain(x, 6);
+    },
+    space(x) {
+      fill(x, ['#22125a', '#151552', '#0c245e'], 0, 0, PW, PH);
+      x.globalCompositeOperation = 'lighter';
+      blobs(x, 56, ['150,70,255', '60,130,255', '255,80,190', '60,220,255', '255,130,90'], 0.08 * PW, 0.26 * PW, 0.1, 0.24);
+      dots(x, 1600, ['rgba(255,255,255,.9)', 'rgba(255,255,255,.5)', 'rgba(200,220,255,.7)'], 0.6, 2);
+      glints(x, 30, 2, 8);
+    },
+    fire(x) {
+      fill(x, ['#b81400', '#ff5a00', '#ffb020', '#fff0a0'], 0, 0, 0, PH);
+      x.globalCompositeOperation = 'lighter';
+      // flame tongues: tall soft shapes rising from the bottom
+      for (let i = 0; i < 70; i++) {
+        const px = Math.random() * PW,
+          py = rnd(PH * 0.3, PH * 1.05),
+          r = rnd(50, 140);
+        x.save();
+        x.translate(px, py);
+        x.scale(0.32, 1);
+        blob(x, 0, 0, r, i % 3 ? '255,150,20' : '255,230,90', rnd(0.15, 0.35).toFixed(2));
+        x.restore();
+      }
+      x.globalCompositeOperation = 'source-over';
+      blobs(x, 14, ['120,10,0'], 60, 140, 0.25, 0.45, [0, -60, PW, PH * 0.35]);
+      dots(x, 160, ['rgba(255,230,120,.9)', 'rgba(255,170,60,.8)'], 1, 3);
+    },
+    ocean(x) {
+      fill(x, ['#6fdcff', '#1d8ce0', '#0b4596'], 0, 0, 0, PH);
+      blobs(x, 30, ['40,200,220', '20,90,200', '120,230,255'], 60, 180, 0.15, 0.3);
+      x.globalCompositeOperation = 'lighter';
+      waves(x, 70, 'rgba(255,255,255,.16)', 1, 3, 10);
+      waves(x, 25, 'rgba(200,250,255,.3)', 1, 2, 6, [0, 0, PW, PH * 0.4]);
+      x.globalCompositeOperation = 'source-over';
+      dots(x, 300, ['rgba(255,255,255,.7)'], 1, 2.5, [0, 0, PW, PH * 0.5]);
+    },
+    lava(x) {
+      fill(x, ['#ffd23a', '#ff7a00', '#ff4400'], 0, 0, PW, PH);
+      blobs(x, 30, ['255,240,140', '255,120,0'], 40, 120, 0.3, 0.6);
+      // dark crust broken into plates, molten rock glowing in the cracks
+      x.shadowColor = 'rgba(255,140,0,1)';
+      x.shadowBlur = 10;
+      const step = 66;
+      for (let gy = -step; gy < PH + step; gy += step * 0.86)
+        for (let gx = -step; gx < PW + step; gx += step) {
+          if (Math.random() < 0.1) continue;
+          const cx = gx + rnd(-18, 18) + (Math.round(gy / step) % 2) * step * 0.5,
+            cy = gy + rnd(-16, 16),
+            n = 8;
+          x.fillStyle = ['#5c1d0a', '#70260d', '#4a1607'][Math.floor(Math.random() * 3)];
+          x.beginPath();
+          for (let k = 0; k < n; k++) {
+            const a = (k / n) * Math.PI * 2,
+              rr = step * rnd(0.5, 0.64);
+            x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.85);
+          }
+          x.fill();
+        }
+      x.shadowBlur = 0;
+      x.globalCompositeOperation = 'lighter';
+      blobs(x, 16, ['255,120,0'], 30, 90, 0.15, 0.3);
+      x.globalCompositeOperation = 'source-over';
+      grain(x, 16);
+    },
+    gold(x) {
+      fill(x, ['#fff2b5', '#ffd043', '#b07400', '#f2c13a', '#fff0b0'], 0, 0, PW * 0.3, PH);
+      for (let i = 0; i < 500; i++) {
+        x.strokeStyle = Math.random() < 0.5 ? 'rgba(255,255,230,.14)' : 'rgba(110,60,0,.1)';
+        x.lineWidth = rnd(0.5, 2);
+        const y = Math.random() * PH;
+        x.beginPath();
+        x.moveTo(0, y);
+        x.lineTo(PW, y + rnd(-6, 6));
+        x.stroke();
+      }
+      x.globalCompositeOperation = 'source-over';
+      grain(x, 14);
+      glints(x, 10, 2, 6, '255,220,120');
+    },
+    stone(x) {
+      fill(x, ['#a19e98', '#7c7974', '#94918b'], 0, 0, PW, PH);
+      blobs(x, 40, ['60,58,55', '200,196,188', '140,120,100'], 40, 120, 0.12, 0.3);
+      dots(x, 7000, ['rgba(40,38,36,.7)', 'rgba(225,220,210,.7)', 'rgba(150,120,95,.6)', 'rgba(90,88,84,.6)'], 1, 3.5);
+      x.strokeStyle = 'rgba(40,36,32,.45)';
+      x.lineWidth = 1.5;
+      for (let i = 0; i < 6; i++) jag(x, Math.random() * PW, rnd(-50, PH * 0.5), rnd(120, 300), 20, 14);
+      grain(x, 30);
+    },
+    ice(x) {
+      fill(x, ['#f2fdff', '#a8e2ff', '#5fb0ee'], 0, 0, PW, PH);
+      // facets
+      for (let i = 0; i < 70; i++) {
+        const cx = Math.random() * PW,
+          cy = Math.random() * PH,
+          r = rnd(40, 120);
+        x.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.18)' : 'rgba(40,120,200,.12)';
+        x.beginPath();
+        for (let k = 0; k < 3; k++) x.lineTo(cx + rnd(-r, r), cy + rnd(-r, r));
+        x.fill();
+      }
+      x.strokeStyle = 'rgba(255,255,255,.75)';
+      x.lineWidth = 1.2;
+      for (let i = 0; i < 9; i++) jag(x, Math.random() * PW, rnd(-50, PH * 0.6), rnd(100, 260), 18, 16);
+      dots(x, 700, ['rgba(255,255,255,.85)'], 0.8, 2.2);
+      grain(x, 8);
+    },
+    forest(x) {
+      fill(x, ['#1d5a26', '#2f7f30', '#174a20'], 0, 0, 0, PH);
+      const G = ['46,139,58', '87,176,74', '143,209,106', '29,94,42', '200,230,120'];
+      for (let i = 0; i < 1500; i++) {
+        const px = Math.random() * PW,
+          py = Math.random() * PH,
+          s = rnd(5, 16);
+        x.save();
+        x.translate(px, py);
+        x.rotate(Math.random() * Math.PI);
+        x.fillStyle = 'rgba(' + G[i % G.length] + ',' + rnd(0.5, 0.95).toFixed(2) + ')';
+        x.beginPath();
+        x.ellipse(0, 0, s, s * 0.45, 0, 0, Math.PI * 2);
+        x.fill();
+        x.restore();
+      }
+      x.globalCompositeOperation = 'lighter';
+      blobs(x, 18, ['255,240,150'], 20, 70, 0.12, 0.3);
+      for (let i = 0; i < 5; i++) {
+        const px = rnd(0, PW),
+          g = x.createLinearGradient(px, 0, px + 200, PH);
+        g.addColorStop(0, 'rgba(255,250,200,.18)');
+        g.addColorStop(1, 'rgba(255,250,200,0)');
+        x.fillStyle = g;
+        x.beginPath();
+        x.moveTo(px, 0);
+        x.lineTo(px + 60, 0);
+        x.lineTo(px + 260, PH);
+        x.lineTo(px + 140, PH);
+        x.fill();
+      }
+    },
+    flowers(x) {
+      fill(x, ['#4f9a42', '#78c25c', '#3d8236'], 0, 0, PW, PH);
+      blobs(x, 30, ['30,90,30', '160,220,110'], 30, 90, 0.2, 0.4);
+      const P = ['#ff7ab0', '#ffffff', '#ffd84d', '#c38bff', '#ff4f5e', '#ffb3d1'];
+      for (let i = 0; i < 230; i++) {
+        const cx = Math.random() * PW,
+          cy = Math.random() * PH,
+          r = rnd(5, 15),
+          rot = Math.random() * 6;
+        x.fillStyle = P[i % P.length];
+        for (let k = 0; k < 5; k++) {
+          const a = rot + (k / 5) * Math.PI * 2;
+          x.beginPath();
+          x.ellipse(cx + Math.cos(a) * r, cy + Math.sin(a) * r, r * 0.75, r * 0.5, a, 0, Math.PI * 2);
+          x.fill();
+        }
+        x.fillStyle = i % 4 ? '#ffd23a' : '#7a4a10';
+        x.beginPath();
+        x.arc(cx, cy, r * 0.45, 0, Math.PI * 2);
+        x.fill();
+      }
+    },
+    sunset(x) {
+      fill(x, ['#4a2382', '#c4508a', '#ff8a5c', '#ffd36b'], 0, 0, 0, PH * 0.78);
+      blob(x, PW * 0.5, PH * 0.74, 260, '255,220,140', 0.8);
+      blob(x, PW * 0.5, PH * 0.74, 70, '255,250,220', 1);
+      // long soft clouds lit from below
+      for (let i = 0; i < 26; i++) {
+        x.save();
+        x.translate(Math.random() * PW, rnd(PH * 0.08, PH * 0.6));
+        x.scale(1, 0.16);
+        blob(x, 0, 0, rnd(80, 200), i % 2 ? '255,150,170' : '120,60,140', rnd(0.25, 0.5).toFixed(2));
+        x.restore();
+      }
+      fill(x, ['#ffcf73', '#c4508a'], 0, PH * 0.78, 0, PH, [0, PH * 0.78, PW, PH * 0.22]);
+      x.fillStyle = 'rgba(80,30,90,.55)';
+      x.fillRect(0, PH * 0.78, PW, PH * 0.22);
+      x.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 30; i++) {
+        x.fillStyle = 'rgba(255,220,150,' + rnd(0.2, 0.6).toFixed(2) + ')';
+        const w = rnd(30, 120) * (1 - i / 40);
+        x.fillRect(PW * 0.5 - w / 2 + rnd(-10, 10), PH * 0.79 + i * 3.4, w, 2);
+      }
+    },
+    storm(x) {
+      fill(x, ['#8494ab', '#56637a', '#6b7a90'], 0, 0, 0, PH);
+      blobs(x, 60, ['170,182,200', '100,112,132', '210,218,230'], 40, 120, 0.25, 0.5);
+      x.strokeStyle = 'rgba(210,225,255,.25)';
+      x.lineWidth = 1;
+      for (let i = 0; i < 260; i++) {
+        const px = Math.random() * PW,
+          py = Math.random() * PH;
+        x.beginPath();
+        x.moveTo(px, py);
+        x.lineTo(px - 5, py + 22);
+        x.stroke();
+      }
+      x.shadowColor = 'rgba(150,190,255,1)';
+      x.shadowBlur = 16;
+      x.strokeStyle = '#f2f6ff';
+      for (let i = 0; i < 4; i++) {
+        x.lineWidth = rnd(2, 4);
+        jag(x, rnd(PW * 0.1, PW * 0.9), -10, rnd(PH * 0.5, PH), 26, 22);
+      }
+      x.shadowBlur = 0;
+    },
+    city(x) {
+      fill(x, ['#352f8a', '#4a2f8e', '#243a80'], 0, 0, 0, PH);
+      const L = ['255,204,102', '255,136,68', '255,95,162', '95,215,255', '255,255,255', '180,140,255'];
+      x.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 260; i++) {
+        const px = Math.random() * PW,
+          py = Math.random() * PH,
+          r = rnd(8, 38),
+          c = L[i % L.length],
+          g = x.createRadialGradient(px, py, r * 0.7, px, py, r);
+        g.addColorStop(0, 'rgba(' + c + ',' + rnd(0.35, 0.7).toFixed(2) + ')');
+        g.addColorStop(1, 'rgba(' + c + ',0)');
+        x.fillStyle = g;
+        x.beginPath();
+        x.arc(px, py, r, 0, Math.PI * 2);
+        x.fill();
+      }
+      dots(x, 900, ['rgba(255,220,140,.9)', 'rgba(255,255,255,.8)', 'rgba(140,220,255,.8)'], 1.5, 3.5, [0, PH * 0.45, PW, PH * 0.55]);
+    },
+    aurora(x) {
+      fill(x, ['#0d2c52', '#0e3d55', '#0a2240'], 0, 0, 0, PH);
+      dots(x, 300, ['rgba(255,255,255,.8)'], 0.6, 1.8);
+      x.globalCompositeOperation = 'lighter';
+      const C = [
+        ['61,255,160', '120,255,220'],
+        ['80,220,255', '61,255,160'],
+        ['190,110,255', '61,255,160'],
+      ];
+      for (let b = 0; b < 7; b++) {
+        const y0 = rnd(PH * 0.3, PH * 1.05),
+          f = rnd(0.004, 0.012),
+          ph = Math.random() * 7,
+          amp = rnd(30, 70),
+          hgt = rnd(220, 380),
+          [c0, c1] = C[b % C.length];
+        for (let px = 0; px < PW; px += 4) {
+          const y = y0 + Math.sin(px * f + ph) * amp,
+            g = x.createLinearGradient(0, y - hgt, 0, y);
+          g.addColorStop(0, 'rgba(' + c1 + ',0)');
+          g.addColorStop(0.7, 'rgba(' + c0 + ',' + rnd(0.14, 0.26).toFixed(2) + ')');
+          g.addColorStop(1, 'rgba(' + c0 + ',0)');
+          x.fillStyle = g;
+          x.fillRect(px, y - hgt, 4, hgt);
+        }
+      }
+    },
+    desert(x) {
+      fill(x, ['#ffd08a', '#f0a456', '#d4823a'], 0, 0, 0, PH);
+      // dunes: light crests over shaded slopes
+      for (let i = 0; i < 7; i++) {
+        const y0 = (i / 7) * PH + rnd(-20, 30),
+          f = rnd(0.004, 0.009),
+          ph = Math.random() * 7,
+          amp = rnd(20, 45);
+        x.fillStyle = i % 2 ? 'rgba(160,80,30,.28)' : 'rgba(255,225,170,.3)';
+        x.beginPath();
+        x.moveTo(0, PH);
+        for (let px = 0; px <= PW; px += 10) x.lineTo(px, y0 + Math.sin(px * f + ph) * amp);
+        x.lineTo(PW, PH);
+        x.fill();
+      }
+      waves(x, 110, 'rgba(140,70,20,.18)', 1, 2, 4);
+      grain(x, 16);
+    },
+    glitter(x) {
+      fill(x, ['#ff7ac8', '#b06cff', '#ffd36b', '#ff7ac8'], 0, 0, PW, PH);
+      blobs(x, 30, ['255,255,255', '255,120,200', '120,200,255'], 40, 120, 0.15, 0.3);
+      dots(x, 12000, ['rgba(255,255,255,.95)', 'rgba(255,230,120,.95)', 'rgba(255,120,210,.9)', 'rgba(140,230,255,.9)', 'rgba(120,40,160,.6)'], 1, 3);
+      glints(x, 60, 2, 7, '255,230,250');
+    },
+    metal(x) {
+      fill(x, ['#e8ecf2', '#9aa3b0', '#d6dbe3', '#7d8693', '#eef1f5'], 0, 0, 0, PH);
+      for (let i = 0; i < 2600; i++) {
+        x.strokeStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.1)' : 'rgba(30,40,55,.08)';
+        x.lineWidth = rnd(0.5, 1.5);
+        const y = Math.random() * PH,
+          px = Math.random() * PW;
+        x.beginPath();
+        x.moveTo(px - rnd(80, 300), y);
+        x.lineTo(px + rnd(80, 300), y);
+        x.stroke();
+      }
+      grain(x, 12);
+    },
+    matrix(x) {
+      fill(x, ['#0e5a30', '#14723a', '#0c4f2a'], 0, 0, 0, PH);
+      const G = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEFZ:=*+<>';
+      const fs = 18;
+      x.font = 'bold ' + fs + 'px monospace';
+      x.textBaseline = 'top';
+      for (let col = 0; col * fs < PW; col++)
+        for (let t = 0; t < 3; t++) {
+          const len = Math.floor(rnd(8, 26)),
+            y0 = Math.floor(rnd(-10, PH / fs)) * fs;
+          for (let k = 0; k < len; k++) {
+            const a = k === len - 1 ? 1 : 0.25 + (k / len) * 0.6;
+            x.fillStyle = k === len - 1 ? 'rgba(230,255,235,1)' : 'rgba(110,255,150,' + a.toFixed(2) + ')';
+            x.fillText(G[Math.floor(Math.random() * G.length)], col * fs, y0 + k * fs);
+          }
+        }
+      x.globalCompositeOperation = 'lighter';
+      blobs(x, 20, ['40,200,90'], 60, 160, 0.06, 0.14);
+    },
+    blood(x) {
+      fill(x, ['#a8001a', '#d0101e', '#7a0010'], 0, 0, PW, PH);
+      blobs(x, 40, ['90,0,10', '230,40,50'], 40, 130, 0.2, 0.45);
+      // drips from the top
+      for (let i = 0; i < 40; i++) {
+        const px = Math.random() * PW,
+          len = rnd(60, 260),
+          w = rnd(6, 16);
+        x.fillStyle = 'rgba(110,0,12,.55)';
+        x.fillRect(px - w / 2, 0, w, len);
+        x.beginPath();
+        x.arc(px, len, w * 0.75, 0, Math.PI * 2);
+        x.fill();
+      }
+      x.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 26; i++) {
+        x.save();
+        x.translate(Math.random() * PW, Math.random() * PH);
+        x.rotate(rnd(-0.6, 0.6));
+        x.scale(1, 0.35);
+        blob(x, 0, 0, rnd(20, 60), '255,140,140', rnd(0.15, 0.3).toFixed(2));
+        x.restore();
+      }
+    },
+  };
+  const PAINTED = {};
+  // The painted picture of a texture (a JPEG data URL; '' without a canvas)
+  function paint(kind) {
+    if (PAINTED[kind] == null) {
+      try {
+        const c = document.createElement('canvas');
+        c.width = PW;
+        c.height = PH;
+        const x = c.getContext('2d');
+        PAINT[kind](x);
+        PAINTED[kind] = c.toDataURL('image/jpeg', 0.88);
+      } catch (e) {
+        PAINTED[kind] = '';
+      }
+    }
+    return PAINTED[kind];
+  }
+  const photoOf = (kind) => (PHOTO[kind] && PHOTO[kind] !== 'wait' ? PHOTO[kind] : null);
+  const ready = (kind) => !!(photoOf(kind) || PAINTED[kind]);
+
+  // The textures a song uses, painted (and their photos looked for) ahead of
+  // time, one per idle moment, so none is painted in the middle of a frame.
+  // lines: each line's words
+  const QUEUE = [];
+  let busy = false;
+  function prepare(lines) {
+    const want = new Set();
+    for (const words of lines || []) {
+      if (!words || !words.length) continue;
+      const ph = phrases(words, '');
+      words.forEach((w, i) => {
+        const k = ph.marks[i] || kindOf(w);
+        if (IS_TEX.has(k)) want.add(k);
+      });
+      if (ph.morph) {
+        const k = kindOf(words[ph.morph.to]);
+        if (IS_TEX.has(k)) want.add(k);
+      }
+    }
+    for (const k of want) {
+      probe(k);
+      if (!PAINTED[k] && !QUEUE.includes(k)) QUEUE.push(k);
+    }
+    idle();
+  }
+  function idle() {
+    if (busy || !QUEUE.length) return;
+    busy = true;
+    const ric = window.requestIdleCallback || ((f) => setTimeout(f, 60));
+    ric(
+      () => {
+        busy = false;
+        const k = QUEUE.shift();
+        if (k && !photoOf(k)) paint(k);
+        idle();
+      },
+      { timeout: 1500 },
+    );
+  }
+
+  // The picture in the word's letters. shine: a light swept across it once
+  // (gold, metal), as a layer on top. Returns the picture's position
+  function texture(el, kind, shine) {
+    probe(kind);
+    const ph = photoOf(kind),
+      layers = ph
+        ? [ph.url]
+        : PHOTO[kind] === 'wait'
+          ? [base + 'img/' + kind + '.jpg', paint(kind)]
+          : [paint(kind)],
+      aspect = ph ? ph.aspect : PW / PH;
     flat(el);
-    el.classList.add('fx-tex');
-    el.style.backgroundImage = 'url("' + src + '")';
+    el.classList.add('fx-tex', 'fx-tex-' + kind);
     // a word wider than the picture shown that size gets it bigger
-    el.style.backgroundSize = el.offsetWidth > el.offsetHeight * TEX_SIZE * aspect ? 'cover' : 'auto ' + TEX_SIZE * 100 + '%';
-    el.style.backgroundPosition = Math.round(rnd(0, 100)) + '% ' + Math.round(rnd(10, 90)) + '%';
+    const size = el.offsetWidth > el.offsetHeight * TEX_SIZE * aspect ? 'cover' : 'auto ' + TEX_SIZE * 100 + '%',
+      pos = Math.round(rnd(0, 100)) + '% ' + Math.round(rnd(10, 90)) + '%',
+      imgs = layers.filter(Boolean).map((u) => 'url("' + u + '")'),
+      sizes = imgs.map(() => size),
+      poss = imgs.map(() => pos);
+    if (shine) {
+      imgs.unshift('linear-gradient(105deg, transparent 42%, ' + shine + ' 50%, transparent 58%)');
+      sizes.unshift('300% 100%');
+      poss.unshift('100% 0');
+    }
+    el.style.backgroundImage = imgs.join(', ');
+    el.style.backgroundSize = sizes.join(', ');
+    el.style.backgroundPosition = poss.join(', ');
+    return poss;
+  }
+  // The shine of texture(…, shine) sweeps across once, when the word is sung
+  function sweep(el, ctx, poss) {
+    const rest = poss.slice(1).join(', ');
+    el.animate([{ backgroundPosition: '100% 0, ' + rest }, { backgroundPosition: '0 0, ' + rest }], {
+      duration: 1200,
+      delay: ctx.delay,
+      easing: 'ease-in-out',
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -710,17 +1284,7 @@
         return;
       case 'star':
         A([{ scale: 0.7 }, { scale: 1 }], { duration: 500 });
-        at(() => {
-          for (let i = 0; i < 5; i++) {
-            const p = particle(el, 'fx-spark', '✦');
-            p.style.left = rnd(-5, 100) + '%';
-            p.style.top = rnd(-40, 90) + '%';
-            fly(p, [{ scale: 0, opacity: 0, rotate: '0deg' }, { scale: 1, opacity: 1, rotate: '90deg', offset: 0.4 }, { scale: 0, opacity: 0, rotate: '180deg' }], {
-              duration: 900,
-              delay: i * 140,
-            });
-          }
-        });
+        at((e) => sparkles(e, 5));
         return;
       case 'dark':
         el.classList.add('fx-dark');
@@ -760,16 +1324,14 @@
         screen('snow', ctx);
         return;
       case 'ice':
-        el.classList.add('fx-ice');
+        texture(el, 'ice');
         A([{ filter: 'brightness(1.6) blur(.03em)' }, { filter: 'brightness(1) blur(0)' }], { duration: 700 });
         at(() =>
           strokes(el, 'fx-crack', [[0.18, 0.08, 0.32, 0.45, 0.26, 0.6, 0.4, 0.95], [0.32, 0.45, 0.48, 0.52]], 'rgba(235,250,255,.9)', 260, 200, 0.03),
         );
         return;
       case 'fire':
-        flat(el);
-        el.classList.add('fx-fire');
-        el.animate([{ backgroundPosition: '0 100%' }, { backgroundPosition: '0 0' }], { duration: 700, iterations: 3, delay: ctx.delay });
+        texture(el, 'fire');
         A(
           [
             { scale: '1 1', skew: '0deg' },
@@ -803,22 +1365,14 @@
         ]);
         return;
       case 'lightning':
-        A([{ translate: '0 0' }, { translate: '.06em -.02em' }, { translate: '-.06em .02em' }, { translate: '0 0' }], {
-          duration: 260,
-          easing: 'linear',
-        });
-        at(() => {
-          const svg = strokes(el, 'fx-bolt', [[0.58, -0.1, 0.4, 0.45, 0.6, 0.45, 0.42, 1.05]], '#e6f2ff', 120, 0, 0.05);
-          fly(svg, [{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: 700 });
-          if (ctx.flashes) ctx.flash(...center(el, ctx));
-        });
-        screen('bolt', ctx);
+        bolt(el, ctx, A);
         return;
       // ---- color and look ----
       case 'gold':
-        flat(el);
-        el.classList.add('fx-gold');
-        el.animate([{ backgroundPosition: '100% 0, 0 0' }, { backgroundPosition: '0 0, 0 0' }], { duration: 1200, delay: ctx.delay, easing: 'ease-in-out' });
+        sweep(el, ctx, texture(el, 'gold', 'rgba(255, 255, 235, .9)'));
+        return;
+      case 'metal':
+        sweep(el, ctx, texture(el, 'metal', 'rgba(255, 255, 255, .95)'));
         return;
       case 'rainbow':
         flat(el);
@@ -827,18 +1381,7 @@
         return;
       case 'neon':
         el.classList.add('fx-neon');
-        A(
-          [
-            { opacity: 0.1, offset: 0 },
-            { opacity: 1, offset: 0.1 },
-            { opacity: 0.2, offset: 0.2 },
-            { opacity: 1, offset: 0.35 },
-            { opacity: 0.4, offset: 0.45 },
-            { opacity: 1, offset: 0.55 },
-            { opacity: 1, offset: 1 },
-          ].map((k) => Object.assign(k, { easing: 'steps(1, end)' })),
-          { duration: 900, easing: 'linear' },
-        );
+        flickerOn(A);
         return;
       case 'shadow': {
         const sh = [];
@@ -848,9 +1391,67 @@
         A([{ translate: '.12em .12em' }, { translate: '0 0' }], { duration: 700 });
         return;
       }
+      // ---- pictures in the letters ----
       case 'sky':
       case 'space':
+      case 'lava':
+      case 'forest':
+      case 'flowers':
+      case 'city':
+      case 'aurora':
+      case 'desert':
         texture(el, kind);
+        return;
+      case 'ocean':
+        texture(el, kind);
+        A([{ translate: '0 0' }, { translate: '0 -.07em' }, { translate: '0 .04em' }, { translate: '0 0' }], {
+          duration: 1600,
+          iterations: 2,
+          easing: 'ease-in-out',
+        });
+        return;
+      case 'stone':
+        texture(el, kind);
+        A([{ translate: '0 -.35em', scale: 1.08 }, { translate: '0 .03em', scale: 1, offset: 0.55 }, { translate: '0 0' }], {
+          duration: 520,
+          easing: 'cubic-bezier(.55,0,.6,1)',
+        });
+        return;
+      case 'sunset':
+        texture(el, kind);
+        screen('warm', ctx);
+        return;
+      case 'storm':
+        texture(el, kind);
+        bolt(el, ctx, A);
+        screen('rain', ctx);
+        return;
+      case 'glitter':
+        texture(el, kind);
+        at((e) => sparkles(e, 6));
+        return;
+      case 'matrix':
+        texture(el, kind);
+        flickerOn(A);
+        return;
+      case 'blood':
+        texture(el, kind);
+        at(() => {
+          const p = particle(el, 'fx-blood');
+          p.style.left = rnd(20, 80) + '%';
+          p.style.top = '60%';
+          fly(p, [{ translate: '0 0', scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, offset: 0.2 }, { translate: '0 1em', opacity: 0 }], {
+            duration: 1500,
+            easing: 'cubic-bezier(.6,0,1,1)',
+          });
+        });
+        return;
+      case 'cloud':
+        texture(el, kind);
+        A([{ translate: '0 .12em', opacity: 0.4 }, { translate: '0 -.04em', opacity: 1, offset: 0.6 }, { translate: '0 0' }], {
+          duration: 1400,
+          easing: 'ease-in-out',
+        });
         return;
       // ---- cut, split, mark ----
       case 'half':
@@ -1123,6 +1724,48 @@
     if (v > 0.72) A([{ scale: 1 + (0.22 * R * (v - 0.6)) / 0.4 }, { scale: 1 }], { duration: 320 });
   }
 
+  // Sparkles twinkling around the word
+  function sparkles(el, n) {
+    for (let i = 0; i < n; i++) {
+      const p = particle(el, 'fx-spark', '✦');
+      p.style.left = rnd(-5, 100) + '%';
+      p.style.top = rnd(-40, 90) + '%';
+      fly(p, [{ scale: 0, opacity: 0, rotate: '0deg' }, { scale: 1, opacity: 1, rotate: '90deg', offset: 0.4 }, { scale: 0, opacity: 0, rotate: '180deg' }], {
+        duration: 900,
+        delay: i * 140,
+      });
+    }
+  }
+  // It flickers on like a tube (A: the word's animate)
+  function flickerOn(A) {
+    A(
+      [
+        { opacity: 0.1, offset: 0 },
+        { opacity: 1, offset: 0.1 },
+        { opacity: 0.2, offset: 0.2 },
+        { opacity: 1, offset: 0.35 },
+        { opacity: 0.4, offset: 0.45 },
+        { opacity: 1, offset: 0.55 },
+        { opacity: 1, offset: 1 },
+      ].map((k) => Object.assign(k, { easing: 'steps(1, end)' })),
+      { duration: 900, easing: 'linear' },
+    );
+  }
+  // A bolt drawn across the word, a jolt, the light flashing and the screen
+  // too (softly, see screen)
+  function bolt(el, ctx, A) {
+    A([{ translate: '0 0' }, { translate: '.06em -.02em' }, { translate: '-.06em .02em' }, { translate: '0 0' }], {
+      duration: 260,
+      easing: 'linear',
+    });
+    later(el, ctx.delay, () => {
+      const svg = strokes(el, 'fx-bolt', [[0.58, -0.1, 0.4, 0.45, 0.6, 0.45, 0.42, 1.05]], '#e6f2ff', 120, 0, 0.05);
+      fly(svg, [{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: 700 });
+      if (ctx.flashes) ctx.flash(...center(el, ctx));
+    });
+    screen('bolt', ctx);
+  }
+
   // Each letter its own animation: fn(letter, index) → [keyframes, options]
   function perLetter(el, ctx, fn) {
     const ls = letters(el);
@@ -1310,6 +1953,9 @@
     o.textContent = s.morph.text;
     el.classList.add('fx-host', 'fx-fading');
     el.appendChild(o);
+    // it turns into a material: the new word is made of it
+    const k = kindOf(s.morph.text);
+    if (IS_TEX.has(k)) texture(o, k);
     o.animate([{ opacity: 0, filter: 'blur(.2em)', scale: 1.4 }, { opacity: 1, filter: 'blur(0)', scale: 1 }], {
       duration: 560,
       easing: 'cubic-bezier(.2,.8,.3,1)',
@@ -1323,5 +1969,5 @@
     for (const k of Object.keys(SCREEN_ON)) delete SCREEN_ON[k];
   }
 
-  Lyric.kinwords = { kindOf, phrases, morphPlan, play, morph, screen, reset };
+  Lyric.kinwords = { kindOf, phrases, morphPlan, play, morph, screen, reset, prepare, paint, ready, TEXTURES };
 })(window.Lyric);

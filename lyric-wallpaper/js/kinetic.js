@@ -4756,7 +4756,7 @@
     };
   }
   function wordFx(s, p) {
-    if (S.low || !S.react || !S.words || s.morph || !KW) return;
+    if (S.low || !S.react || !S.words || s.morph || s.gone || !KW) return;
     KW.play(s, fxCtx(s, p));
   }
   // A new line: what its words mean together (turn → transform, fall apart,
@@ -5060,6 +5060,8 @@
       src.push({ t: +l.t || 0, text, wt });
     }
     S.lines = src.length ? prepLines(src) : [];
+    // the pictures this song's words show, painted ahead of time
+    if (KW && src.length) KW.prepare(src.map((l) => (l.text ? tokenize(l.text) : null)));
     clear();
   }
 
