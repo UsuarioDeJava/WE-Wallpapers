@@ -1005,7 +1005,8 @@
     },
   };
   const PAINTED = {};
-  // The painted picture of a texture (a JPEG data URL; '' without a canvas)
+  // The painted picture of a texture: a JPEG as a blob: URL (a data: URL
+  // where blobs fail, '' without a canvas)
   function paint(kind) {
     if (PAINTED[kind] == null) {
       try {
@@ -1014,19 +1015,82 @@
         c.height = PH;
         const x = c.getContext('2d');
         PAINT[kind](x);
-        PAINTED[kind] = c.toDataURL('image/jpeg', 0.88);
+        PAINTED[kind] = blobUrl(c.toDataURL('image/jpeg', 0.88));
       } catch (e) {
         PAINTED[kind] = '';
       }
     }
     return PAINTED[kind];
   }
+  // A short blob: URL in place of the data: one, so the words' styles carry a
+  // few characters instead of ~160 KB (each style change got slower with it)
+  function blobUrl(data) {
+    try {
+      const bin = atob(data.slice(data.indexOf(',') + 1)),
+        a = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+      return URL.createObjectURL(new Blob([a], { type: 'image/jpeg' }));
+    } catch (e) {
+      return data;
+    }
+  }
   const photoOf = (kind) => (PHOTO[kind] && PHOTO[kind] !== 'wait' ? PHOTO[kind] : null);
   const ready = (kind) => !!(photoOf(kind) || PAINTED[kind]);
 
+  // The painters run in a worker on an OffscreenCanvas where they can, so a
+  // picture never stalls a frame on a slow PC (the worker is built from the
+  // painters' own code above). Without one, the page paints them itself in
+  // idle moments.
+  let painter = null; // the worker, false where there is none
+  const WAITING = new Set(); // kinds the worker is painting
+  function worker() {
+    if (painter !== null) return painter;
+    painter = false;
+    try {
+      if (typeof OffscreenCanvas === 'undefined' || typeof Worker === 'undefined' || !window.Blob) return false;
+      const fns = [fill, blob, blobs, dots, glints, grain, jag, waves, clouds].map(String),
+        paints = Object.keys(PAINT).map((k) => {
+          const f = String(PAINT[k]);
+          return JSON.stringify(k) + ': ' + (f.startsWith(k + '(') ? 'function ' + f : f);
+        }),
+        src = [
+          'const PW = ' + PW + ', PH = ' + PH + ', rnd = ' + String(rnd) + ';',
+          ...fns,
+          'const PAINT = {' + paints.join(',\n') + '};',
+          'onmessage = (e) => {',
+          '  const kind = e.data, no = () => postMessage({ kind: kind });',
+          '  try {',
+          '    const c = new OffscreenCanvas(PW, PH);',
+          '    PAINT[kind](c.getContext("2d"));',
+          '    c.convertToBlob({ type: "image/jpeg", quality: 0.88 }).then((b) => postMessage({ kind: kind, b: b }), no);',
+          '  } catch (err) { no(); }',
+          '};',
+        ].join('\n'),
+        w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      w.onmessage = (e) => {
+        const kind = e.data && e.data.kind,
+          b = e.data && e.data.b;
+        WAITING.delete(kind);
+        if (PAINTED[kind] != null) return;
+        if (b) PAINTED[kind] = URL.createObjectURL(b);
+        else queue(kind); // the worker could not: painted here
+      };
+      w.onerror = (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        painter = false;
+        for (const k of WAITING) queue(k);
+        WAITING.clear();
+      };
+      painter = w;
+    } catch (e) {
+      painter = false;
+    }
+    return painter;
+  }
+
   // The textures a song uses, painted (and their photos looked for) ahead of
-  // time, one per idle moment, so none is painted in the middle of a frame.
-  // lines: each line's words
+  // time, so none is painted in the middle of a frame. lines: each line's
+  // words
   const QUEUE = [];
   let busy = false;
   function prepare(lines) {
@@ -1045,8 +1109,17 @@
     }
     for (const k of want) {
       probe(k);
-      if (!PAINTED[k] && !QUEUE.includes(k)) QUEUE.push(k);
+      if (PAINTED[k] || WAITING.has(k)) continue;
+      const w = worker();
+      if (w) {
+        WAITING.add(k);
+        w.postMessage(k);
+      } else queue(k);
     }
+  }
+  // painted on this page, one per idle moment
+  function queue(k) {
+    if (!QUEUE.includes(k)) QUEUE.push(k);
     idle();
   }
   function idle() {
@@ -1077,8 +1150,10 @@
       aspect = ph ? ph.aspect : PW / PH;
     flat(el);
     el.classList.add('fx-tex', 'fx-tex-' + kind);
-    // a word wider than the picture shown that size gets it bigger
-    const size = el.offsetWidth > el.offsetHeight * TEX_SIZE * aspect ? 'cover' : 'auto ' + TEX_SIZE * 100 + '%',
+    // TEX_SIZE word heights tall (an inline word's box is about 1.44em with
+    // its padding), or as wide as the word when the word is wider: CSS works
+    // it out, so nothing is measured (a measure would cost a layout pass)
+    const size = 'max(100%, ' + (TEX_SIZE * aspect * 1.44).toFixed(2) + 'em) auto',
       pos = Math.round(rnd(0, 100)) + '% ' + Math.round(rnd(10, 90)) + '%',
       imgs = layers.filter(Boolean).map((u) => 'url("' + u + '")'),
       sizes = imgs.map(() => size),
@@ -1089,6 +1164,7 @@
       poss.unshift('100% 0');
     }
     el.style.backgroundImage = imgs.join(', ');
+    el.style.backgroundSize = 'cover'; // where max() is not understood
     el.style.backgroundSize = sizes.join(', ');
     el.style.backgroundPosition = poss.join(', ');
     return poss;

@@ -101,14 +101,93 @@
   const T = (x, y, r = 0, s = 1) => `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${r}deg) scale(${s})`;
 
   /* ---------- measuring ---------- */
-  const meas = document.createElement('span');
-  meas.style.cssText =
-    'position:absolute;visibility:hidden;white-space:nowrap;font-size:100px;line-height:.9;left:-99999px;top:0';
-  function measure(text, font) {
+  // A measure makes the browser lay the page out, and fitting a line asks for
+  // the same words dozens of times: each text is measured once per font (at
+  // 100px it always measures the same), in a box of its own so laying it out
+  // never touches the rest of the page
+  const meas = document.createElement('span'),
+    measBox = document.createElement('div'),
+    MEAS = new Map();
+  measBox.style.cssText =
+    'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;contain:strict;pointer-events:none';
+  meas.style.cssText = 'position:absolute;white-space:nowrap;font-size:100px;line-height:.9;left:0;top:0';
+  measBox.appendChild(meas);
+  const NONE = Object.freeze({ w: 1, h: 1 });
+  // one text, measured once; null while the layer is hidden (nothing
+  // measures then)
+  function one(text, font) {
+    const k = font + '\n' + text;
+    let m = MEAS.get(k);
+    if (m) return m;
     meas.className = font;
     meas.textContent = text;
-    return { w: Math.max(1, meas.offsetWidth), h: Math.max(1, meas.offsetHeight) };
+    const w = meas.offsetWidth;
+    if (!w) return null;
+    m = Object.freeze({ w, h: Math.max(1, meas.offsetHeight) });
+    if (MEAS.size > 3000) MEAS.clear();
+    MEAS.set(k, m);
+    return m;
   }
+  // Several words measure as their words plus the spaces between them, so a
+  // line's rows cost nothing once its words are known (warm() measures the
+  // song's words ahead of time)
+  function measure(text, font) {
+    const m = MEAS.get(font + '\n' + text);
+    if (m) return m;
+    const parts = text.split(' ');
+    if (parts.length > 1 && parts.every(Boolean)) {
+      const x = one('x', font),
+        xx = one('x x', font);
+      let w = x && xx ? (xx.w - 2 * x.w) * (parts.length - 1) : NaN,
+        h = 1;
+      for (const p of parts) {
+        const q = one(p, font);
+        if (!q) {
+          w = NaN;
+          break;
+        }
+        w += q.w;
+        h = Math.max(h, q.h);
+      }
+      if (w > 0) return { w, h };
+    }
+    return one(text, font) || NONE;
+  }
+  // This song's words measured ahead of time in every font the layouts use,
+  // a few at each idle moment while the layer shows (update() keeps it going)
+  const FONTS = ['f-black', 'f-cond', 'f-impact', 'f-serif', 'f-mono'];
+  let warmQ = [],
+    warmBusy = false;
+  function warm(lines) {
+    const seen = new Set();
+    warmQ = [];
+    for (const L of lines)
+      if (L.text)
+        for (const w of tokenize(L.text))
+          if (!seen.has(w)) {
+            seen.add(w);
+            warmQ.push(w);
+          }
+    warmQ.reverse(); // the first lines first
+  }
+  function warmNext() {
+    warmBusy = true;
+    const go = (dl) => {
+      warmBusy = false;
+      const t0 = performance.now();
+      do {
+        const w = warmQ[warmQ.length - 1];
+        if (w == null) return;
+        for (const f of FONTS) if (!one(w, f)) return; // hidden: on again later
+        warmQ.pop();
+      } while (warmQ.length && (dl && !dl.didTimeout ? dl.timeRemaining() > 3 : performance.now() - t0 < 4));
+    };
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1000 });
+    else setTimeout(go, 50);
+  }
+  // a font that arrives later measures differently
+  if (document.fonts && document.fonts.addEventListener)
+    document.fonts.addEventListener('loadingdone', () => MEAS.clear());
   function chunk(ids, words, max) {
     const rows = [];
     let cur = [],
@@ -3584,7 +3663,7 @@
   function setAccent(c) {
     root.style.setProperty('--accent', c);
     try {
-      drawLight();
+      drawLight(c);
     } catch (e) {}
   }
   /* the light is a soft glow: drawn once into a small canvas the GPU stretches (as a CSS gradient it was re-painted at full size,
@@ -3604,10 +3683,12 @@
     }
     return [r | 0, g | 0, b | 0, a];
   }
-  function drawLight() {
+  // acc: the accent just set (reading it back from the page would cost a
+  // style pass)
+  function drawLight(acc) {
     const L = lightEl;
     if (!L || !L.getContext) return;
-    const acc = getComputedStyle(root).getPropertyValue('--accent').trim() || '#fff';
+    acc = String(acc || '').trim() || '#fff';
     if (acc === drawLight.k) return;
     drawLight.k = acc;
     const x = L.getContext('2d');
@@ -3983,26 +4064,25 @@
   };
   function pathCamTo(x, y, dur, ease) {
     ST.cam = { x, y };
-    const all = ST.live.concat(S.cur ? [S.cur] : [], ST.pending ? [ST.pending] : []);
-    for (const c of all)
-      for (const q of c.P) {
-        if (q.pa) {
-          try {
-            q.pa.commitStyles();
-          } catch (e) {}
-          q.pa.cancel();
-        }
-        const o = c.o || { x: 0, y: 0 },
-          from = getComputedStyle(q.exit).translate,
-          to = `${(o.x - x).toFixed(1)}px ${(o.y - y).toFixed(1)}px`;
-        q.exit.style.translate = to;
-        q.pa = dur
-          ? q.exit.animate([{ translate: from === 'none' ? '0px 0px' : from }, { translate: to }], {
-              duration: dur,
-              easing: ease || 'cubic-bezier(.33,0,.2,1)',
-            })
-          : null;
-      }
+    const all = ST.live.concat(S.cur ? [S.cur] : [], ST.pending ? [ST.pending] : []),
+      qs = [];
+    for (const c of all) for (const q of c.P) qs.push([c, q]);
+    // where every line is now (mid-glide too), all read before any write: one
+    // style pass instead of two per line
+    const froms = dur ? qs.map(([, q]) => getComputedStyle(q.exit).translate) : null;
+    qs.forEach(([c, q], k) => {
+      if (q.pa) q.pa.cancel();
+      const o = c.o || { x: 0, y: 0 },
+        from = froms ? froms[k] : 'none',
+        to = `${(o.x - x).toFixed(1)}px ${(o.y - y).toFixed(1)}px`;
+      q.exit.style.translate = to;
+      q.pa = dur
+        ? q.exit.animate([{ translate: from === 'none' ? '0px 0px' : from }, { translate: to }], {
+            duration: dur,
+            easing: ease || 'cubic-bezier(.33,0,.2,1)',
+          })
+        : null;
+    });
     // words far from the camera don't render at all, so no line ever turns into a giant texture
     {
       const q0 = all[0] && all[0].P[0];
@@ -4926,8 +5006,10 @@
       } else if (now - AU.lastKick < 34) camPunch(now);
     }
     CAM.dropPending = false;
+    // every entrance's lead first: read between the writes below, each one
+    // would make the browser work the styles out again
+    for (const u of c.U) if (u.lead == null) u.lead = entryLead(u);
     for (const u of c.U) {
-      if (u.lead == null) u.lead = entryLead(u);
       const on = p + u.lead >= u.t || (kickNow && !u.on && u.t - p < 0.12 + u.lead && u.t - p > 0);
       if (on !== u.on) {
         u.on = on;
@@ -5016,7 +5098,7 @@
     fxUnder.className = 'ls-kin-fx ls-kin-fx-under';
     fxOver = document.createElement('div');
     fxOver.className = 'ls-kin-fx ls-kin-fx-over';
-    root.append(lightEl, fxUnder, tickBox, stage, fxOver, meas);
+    root.append(lightEl, fxUnder, tickBox, stage, fxOver, measBox);
     parent.appendChild(root);
   }
 
@@ -5060,6 +5142,7 @@
       src.push({ t: +l.t || 0, text, wt });
     }
     S.lines = src.length ? prepLines(src) : [];
+    warm(S.lines);
     // the pictures this song's words show, painted ahead of time
     if (KW && src.length) KW.prepare(src.map((l) => (l.text ? tokenize(l.text) : null)));
     clear();
@@ -5186,6 +5269,7 @@
   function update(dt, s) {
     if (!root || root.hidden || !s) return;
     const now = performance.now();
+    if (warmQ.length && !warmBusy) warmNext();
     S.playing = s.playing !== false;
     if ((s.title || '') !== S.title || (s.artist || '') !== S.artist) {
       S.title = s.title || '';

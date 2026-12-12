@@ -123,6 +123,19 @@
   function eff() { return D.effective(); }
   function st() { return D.state(); }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  // Waits for cond() in real time (a worker runs in real time, while timers
+  // follow Chrome's virtual time): message hops keep the page busy, so
+  // virtual time does not run on meanwhile
+  function realWait(cond, hops) {
+    return new Promise(function (done) {
+      var ch = new MessageChannel(), n = 0;
+      ch.port1.onmessage = function () {
+        if (cond() || ++n >= hops) done(cond());
+        else ch.port2.postMessage(0);
+      };
+      ch.port2.postMessage(0);
+    });
+  }
   function run(sec, dt) { dt = dt || 0.1; for (var f = 0, n = Math.round(sec / dt); f < n; f++) D.step(dt); }
   // A lookup: 600 ms of debounce, then the fake answers at once
   async function settle() { await sleep(900); D.step(0.05); }
@@ -929,9 +942,10 @@
       ph6.marks[3] === 'aurora', [ph5, ph6]);
     var KW = Lyric.kinwords;
     KW.prepare([['Lava', 'flows'], ['under', 'the', 'northern', 'lights']]);
-    for (var pw = 0; pw < 40 && !(KW.ready('lava') && KW.ready('aurora')); pw++) await sleep(150);
-    check('word effects: a new song\'s pictures are painted ahead of time', KW.ready('lava') && KW.ready('aurora'), pw);
-    var texBad = KW.TEXTURES.filter(function (k) { return !/^data:image\/jpeg/.test(KW.paint(k)); });
+    var pwOk = await realWait(function () { return KW.ready('lava') && KW.ready('aurora'); }, 400000);
+    check('word effects: a new song\'s pictures are painted ahead of time (in a worker where there is one)', pwOk,
+      [KW.ready('lava'), KW.ready('aurora')]);
+    var texBad = KW.TEXTURES.filter(function (k) { return !/^(blob:|data:image\/jpeg)/.test(KW.paint(k)); });
     check('word effects: all 20 pictures paint', KW.TEXTURES.length === 20 && !texBad.length, texBad);
     var KSET = { kinmotion: 'smooth', kinlayout: 'auto', kinchaos: 0, kincamera: 'off', kinreact: 100, kinwords: true, kinscreen: true,
       kincarry: false, kinchoreo: false, kinflashes: true, kinlight: true, kinticker: false };
@@ -989,7 +1003,7 @@
     await sleep(300);
     var spEl = Array.prototype.find.call(document.querySelectorAll('.ls-kin .ws.fx-tex'), function (e) { return e.textContent === 'space'; });
     check('word effects: "space" shows a painted nebula in its letters', !!spEl &&
-      /url\("data:image\/jpeg/.test(spEl.style.backgroundImage), spEl ? spEl.style.backgroundImage.slice(0, 80) : KN.state());
+      /url\("(blob:|data:image\/jpeg)/.test(spEl.style.backgroundImage), spEl ? spEl.style.backgroundImage.slice(0, 80) : KN.state());
     // whole-screen effects off: the words still act out, the screen stays clear
     KN.apply(Object.assign({}, KSET, { kinscreen: false }));
     KN.setLines([{ t: 1, text: 'Rain and snow tonight' }, { t: 6, text: '' }]);
