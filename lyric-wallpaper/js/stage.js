@@ -78,7 +78,7 @@
     chorus: true, lyricbeat: true, progress: true, coverstyle: 'square', sidecard: true,
     // The "Kinetic" style (js/kinetic.js) and its settings
     lyricstyle: 'classic', kinmotion: 'mixed', kinlayout: 'auto', kinchaos: 35, kincamera: 'auto',
-    kinreact: 60, kincarry: true, kinchoreo: true, kinflashes: true, kinlight: true, kinticker: true
+    kinreact: 60, kinwords: true, kincarry: true, kinchoreo: true, kinflashes: true, kinlight: true, kinticker: true
   };
   var font = FONTS.segoe;
   var applied = null;        // what the last apply() set: { key: value, …, lang }

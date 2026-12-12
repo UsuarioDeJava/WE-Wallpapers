@@ -160,6 +160,7 @@ Lyric.i18n.add('zh-tw', {
   'o.kincamera.subtle': '輕微',
   'o.kincamera.off': '靜止',
   's.kinreact': '文字和光隨音樂反應（%）',
+  's.kinwords': '文字表演自己的意思（旋轉、墜落、天空、太陽、錯誤…）',
   's.kincarry': '重複的單字會移動到新位置',
   's.kinchoreo': '歌曲的每個部分（主歌、副歌、橋段）都有自己的風格',
   's.kinflashes': '衝擊閃光',

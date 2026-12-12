@@ -10,7 +10,8 @@ The user is Brazilian: reply in Portuguese (pt-BR). Code, comments and READMEs s
 
 ```
 <name>-wallpaper/   the wallpaper itself, nothing else: index.html, project.json,
-                    preview.*, css/, js/ (js/lang/<code>.js), README.md
+                    preview.*, css/, js/ (js/lang/<code>.js), img/ (pictures it
+                    uses, if any), README.md
 dev/<name>-wallpaper/
                     everything that is not shipped: build-project.js (generates
                     project.json from js/settings.js), i18n-check.js, run.mjs and

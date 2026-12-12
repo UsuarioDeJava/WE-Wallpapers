@@ -160,6 +160,7 @@ Lyric.i18n.add('no', {
   'o.kincamera.subtle': 'Diskret',
   'o.kincamera.off': 'Stille',
   's.kinreact': 'Ord og lys reagerer på musikken (%)',
+  's.kinwords': 'Ordene spiller ut det de betyr (snurre, falle, himmel, sol, feil…)',
   's.kincarry': 'Ord som gjentas reiser til sin nye plass',
   's.kinchoreo': 'Hver del av sangen (vers, refreng, bro) har sin stil',
   's.kinflashes': 'Nedslagsblink',

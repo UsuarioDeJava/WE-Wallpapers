@@ -884,6 +884,60 @@
     demo3.stop();
     rest();
 
+    // Words that act out what they mean, in many languages (the kinetic layer
+    // driven directly with invented lines; the stage is not stepped meanwhile)
+    var wk = KN.wordKind;
+    check('word effects: found in many languages', wk('Sky') === 'sky' && wk('céu') === 'sky' && wk('하늘을') === 'sky' &&
+      wk('sunshine') === 'sun' && wk('sol') === 'sun' && wk('metade') === 'half' && wk('puerta') === 'door' &&
+      wk('trocar') === 'switch' && wk('errado') === 'wrong' && wk('caindo') === 'fall' && wk('fällt') === 'fall' &&
+      wk('mundo') === 'spin' && wk('hello') === null, [wk('하늘을'), wk('caindo'), wk('fällt')]);
+    var mp = KN.morphPlan, mp1 = mp(['I', 'turn', 'to', 'stone']), mp2 = mp(['O', 'céu', 'virou', 'pedra']);
+    check('turn → transform: "turn to stone" and "virou pedra", not "turn around" or "turn to me"',
+      mp1 && mp1.from === 1 && mp1.to === 3 && mp1.hide.join() === '2,3' && mp2 && mp2.from === 2 && mp2.to === 3 &&
+      !mp(['turn', 'around']) && !mp(['turn', 'to', 'me']), [mp1, mp2]);
+    var KSET = { kinmotion: 'smooth', kinlayout: 'auto', kinchaos: 0, kincamera: 'off', kinreact: 100, kinwords: true,
+      kincarry: false, kinchoreo: false, kinflashes: true, kinlight: true, kinticker: false };
+    KN.apply(KSET);
+    KN.layout(800, 450, 0);
+    KN.show(true);
+    KN.setLines([{ t: 1, text: 'Turn to stone under the open sky' }, { t: 6, text: 'Watch me fall down tonight' },
+      { t: 11, text: 'Half of it was wrong' }, { t: 16, text: '' }]);
+    var kp = 0;
+    var kstep = function (to) {
+      while (kp < to) {
+        kp += 0.05;
+        KN.update(0.05, { pos: kp, playing: true, title: 'Invented', artist: 'Nobody', accent: 'rgb(255,110,150)', text: 'rgb(255,255,255)' });
+      }
+    };
+    kstep(4.5);
+    await sleep(400);
+    kstep(4.6);
+    var morphEl = document.querySelector('.ls-kin .fx-morph');
+    check('word effects: "turn" becomes "stone", the sky shows through its word', !!morphEl && morphEl.textContent === 'stone' &&
+      document.querySelectorAll('.ls-kin .fx-gone').length === 2 && KN.state().sky === 1 && KN.state().skyDrawn, KN.state());
+    kstep(5.6);
+    var fallEl = null, fallPose = '';
+    for (var fi = 0; fi < 120 && !fallPose; fi++) {
+      kstep(kp + 0.02);
+      fallEl = fallEl || Array.prototype.find.call(document.querySelectorAll('.ls-kin .ws'), function (e) { return e.textContent === 'fall'; });
+      if (fallEl && fallEl.classList.contains('on')) fallPose = getComputedStyle(fallEl).translate;
+    }
+    check('word effects: a falling word shows up already up high (no jump to it)', /-/.test(fallPose), fallPose);
+    kstep(14.5);
+    await sleep(700);
+    kstep(14.6);
+    check('word effects: half the word, and a red X over "wrong"', !!document.querySelector('.ls-kin .fx-top') &&
+      document.querySelectorAll('.ls-kin .fx-x line').length === 2, KN.state());
+    KN.apply(Object.assign({}, KSET, { kinwords: false }));
+    KN.setLines([{ t: 1, text: 'Up into the open sky' }, { t: 6, text: '' }]);
+    kp = 0;
+    kstep(3.5);
+    check('word effects: off, nothing acts out', KN.state().words > 0 && !document.querySelector('.ls-kin .fx-sky') && KN.state().sky === 0, KN.state());
+    KN.show(false);
+    KN.setLines(null);
+    KN.apply({ kinmotion: 'mixed', kinlayout: 'auto', kinchaos: 35, kincamera: 'auto', kinreact: 60, kinwords: true,
+      kincarry: true, kinchoreo: true, kinflashes: true, kinlight: true, kinticker: true });
+
     // ---------------------------------------------------------------------
     // WebGL context lost for good → Canvas 2D
     // ---------------------------------------------------------------------

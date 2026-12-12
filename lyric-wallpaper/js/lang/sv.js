@@ -160,6 +160,7 @@ Lyric.i18n.add('sv', {
   'o.kincamera.subtle': 'Diskret',
   'o.kincamera.off': 'Stilla',
   's.kinreact': 'Ord och ljus reagerar på musiken (%)',
+  's.kinwords': 'Orden spelar upp vad de betyder (snurra, falla, himmel, sol, fel…)',
   's.kincarry': 'Ord som återkommer reser till sin nya plats',
   's.kinchoreo': 'Varje del av låten (vers, refräng, brygga) har sin stil',
   's.kinflashes': 'Nedslagsblixtar',

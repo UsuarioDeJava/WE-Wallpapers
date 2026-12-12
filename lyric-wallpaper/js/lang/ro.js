@@ -160,6 +160,7 @@ Lyric.i18n.add('ro', {
   'o.kincamera.subtle': 'Discretă',
   'o.kincamera.off': 'Nemișcată',
   's.kinreact': 'Cuvintele și lumina reacționează la muzică (%)',
+  's.kinwords': 'Cuvintele joacă ce spun (a se roti, a cădea, cer, soare, greșit…)',
   's.kincarry': 'Cuvintele care se repetă călătoresc la noul loc',
   's.kinchoreo': 'Fiecare parte a melodiei (strofă, refren, punte) are stilul ei',
   's.kinflashes': 'Fulgere de impact',

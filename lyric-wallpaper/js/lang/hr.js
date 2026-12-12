@@ -160,6 +160,7 @@ Lyric.i18n.add('hr', {
   'o.kincamera.subtle': 'Suptilna',
   'o.kincamera.off': 'Mirna',
   's.kinreact': 'Riječi i svjetlo reagiraju na glazbu (%)',
+  's.kinwords': 'Riječi glume ono što znače (vrtjeti, padati, nebo, sunce, krivo…)',
   's.kincarry': 'Riječi koje se ponavljaju putuju na novo mjesto',
   's.kinchoreo': 'Svaki dio pjesme (strofa, refren, bridge) ima svoj stil',
   's.kinflashes': 'Bljeskovi udara',

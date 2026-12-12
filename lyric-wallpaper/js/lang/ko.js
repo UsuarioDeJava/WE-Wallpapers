@@ -160,6 +160,7 @@ Lyric.i18n.add('ko', {
   'o.kincamera.subtle': '은은하게',
   'o.kincamera.off': '고정',
   's.kinreact': '단어와 빛이 음악에 반응 (%)',
+  's.kinwords': '단어가 뜻을 연기함 (회전, 추락, 하늘, 태양, 틀림…)',
   's.kincarry': '반복되는 단어가 새 위치로 이동',
   's.kinchoreo': '곡의 각 부분(벌스, 후렴, 브리지)마다 고유한 스타일',
   's.kinflashes': '충격 플래시',

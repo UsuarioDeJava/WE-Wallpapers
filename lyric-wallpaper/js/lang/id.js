@@ -160,6 +160,7 @@ Lyric.i18n.add('id', {
   'o.kincamera.subtle': 'Halus',
   'o.kincamera.off': 'Diam',
   's.kinreact': 'Kata dan cahaya bereaksi pada musik (%)',
+  's.kinwords': 'Kata memerankan artinya (berputar, jatuh, langit, matahari, salah…)',
   's.kincarry': 'Kata yang berulang berpindah ke tempat barunya',
   's.kinchoreo': 'Setiap bagian lagu (verse, chorus, bridge) punya gayanya sendiri',
   's.kinflashes': 'Kilatan benturan',

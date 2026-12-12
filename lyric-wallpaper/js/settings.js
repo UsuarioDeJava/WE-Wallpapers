@@ -264,6 +264,7 @@
         ['off', 'Still']
       ] },
     { key: 'kinreact', group: 'lyrics', label: 'Words and light react to the music (%)', type: 'slider', min: 0, max: 200, step: 5, def: 60, look: true, cond: KINETIC },
+    { key: 'kinwords', group: 'lyrics', label: 'Words act out what they mean (spin, fall, sky, sun, wrong…)', type: 'bool', def: true, look: true, cond: KINETIC },
     { key: 'kincarry', group: 'lyrics', label: 'Words that repeat travel to their new place', type: 'bool', def: true, look: true, cond: KINETIC },
     { key: 'kinchoreo', group: 'lyrics', label: 'Each part of the song (verse, chorus, bridge) has its own style', type: 'bool', def: true, look: true, cond: KINETIC },
     { key: 'kinflashes', group: 'lyrics', label: 'Impact flashes', type: 'bool', def: true, look: true, cond: KINETIC },

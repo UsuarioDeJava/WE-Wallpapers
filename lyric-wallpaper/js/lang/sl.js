@@ -160,6 +160,7 @@ Lyric.i18n.add('sl', {
   'o.kincamera.subtle': 'Diskretna',
   'o.kincamera.off': 'Mirujoča',
   's.kinreact': 'Besede in svetloba se odzivajo na glasbo (%)',
+  's.kinwords': 'Besede odigrajo, kar pomenijo (vrteti, padati, nebo, sonce, narobe…)',
   's.kincarry': 'Besede, ki se ponovijo, potujejo na novo mesto',
   's.kinchoreo': 'Vsak del skladbe (kitica, refren, most) ima svoj slog',
   's.kinflashes': 'Bliski udarcev',

@@ -142,3 +142,65 @@
   75% { translate: 12px 0; opacity: .3; }
   100% { translate: 0 0; opacity: 0; }
 }
+
+/* ---------- Words that act out what they mean (kinetic.js, wordFx) ---------- */
+.ls-kin .fx-host { position: relative; }
+/* The word's own text hidden while copies of it play the effect */
+.ls-kin .fx-hide { color: transparent !important; -webkit-text-stroke-color: transparent !important; text-shadow: none !important; }
+.ls-kin .fx-copy { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; }
+.ls-kin .fx-copy.fx-end { left: auto; right: 0; }
+/* The two halves (half, door): cut through the middle of the word's own line */
+.ls-kin .fx-top { clip-path: inset(-40% -15% 50% -15%); }
+.ls-kin .fx-low { clip-path: inset(50% -15% -40% -15%); transform-origin: 0 50%; }
+/* door: the light pouring out of the gap */
+.ls-kin .fx-slit {
+  position: absolute;
+  left: -.12em;
+  right: -.12em;
+  top: 50%;
+  height: .7em;
+  margin-top: -.35em;
+  border-radius: .35em;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--accent) 80%, transparent) 38%, #fff 50%, color-mix(in srgb, var(--accent) 80%, transparent) 62%, transparent);
+  filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+}
+/* wrong: the red X */
+.ls-kin .fx-x { position: absolute; overflow: visible; pointer-events: none; }
+.ls-kin .fx-x-line {
+  stroke: #ff2b3a;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 .07em rgba(255, 40, 60, .85));
+}
+/* turn → transform: the new word, in the old one's place */
+.ls-kin .fx-fading { transition: color .3s, -webkit-text-stroke-color .3s, text-shadow .3s; color: transparent !important; -webkit-text-stroke-color: transparent !important; text-shadow: none !important; }
+.ls-kin .fx-morph {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+  color: var(--accent);
+  -webkit-text-stroke: 0;
+  text-shadow: 0 0 .18em color-mix(in srgb, var(--accent) 70%, transparent);
+  pointer-events: none;
+}
+.ls-kin .fx-gone { visibility: hidden; }
+/* sun: a warm glow that stays */
+.ls-kin .ws.fx-sun {
+  color: #fff3d2;
+  -webkit-text-stroke-color: #ffd47a;
+  text-shadow: 0 0 .12em rgba(255, 220, 130, .95), 0 0 .35em rgba(255, 180, 70, .75), 0 0 .7em rgba(255, 150, 40, .45) !important;
+}
+/* sky: the word's letters are drawn by the sky canvas; a soft glow stays for
+   contrast. The markers give the canvas the word's corners on screen */
+.ls-kin .ws.fx-sky { color: transparent !important; -webkit-text-stroke-color: transparent !important; text-shadow: 0 0 .14em rgba(255, 255, 255, .4) !important; }
+.ls-kin .fx-mark { position: absolute; width: 0; height: 0; }
+.ls-kin .fx-m0 { left: 0; top: 0; }
+.ls-kin .fx-mx { left: 100%; top: 0; }
+.ls-kin .fx-my { left: 0; top: 100%; }
+.ls-kin .ls-kin-sky { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.ls-kin .ls-kin-sky[hidden] { display: none; }

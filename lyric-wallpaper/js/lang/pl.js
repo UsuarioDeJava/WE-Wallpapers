@@ -160,6 +160,7 @@ Lyric.i18n.add('pl', {
   'o.kincamera.subtle': 'Subtelna',
   'o.kincamera.off': 'Nieruchoma',
   's.kinreact': 'Słowa i światło reagują na muzykę (%)',
+  's.kinwords': 'Słowa odgrywają to, co znaczą (kręcić, spadać, niebo, słońce, źle…)',
   's.kincarry': 'Powtarzające się słowa wędrują na nowe miejsce',
   's.kinchoreo': 'Każda część utworu (zwrotka, refren, bridge) ma swój styl',
   's.kinflashes': 'Błyski uderzeń',

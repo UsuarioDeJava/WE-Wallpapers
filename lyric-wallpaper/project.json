@@ -62,6 +62,7 @@
 				"ui_kinmotion_smooth": "ناعم",
 				"ui_kinreact": "الكلمات والضوء تتفاعل مع الموسيقى (%)",
 				"ui_kinticker": "اسم الأغنية يمر في الخلفية",
+				"ui_kinwords": "الكلمات تمثّل معناها (دوران، سقوط، سماء، شمس، خطأ…)",
 				"ui_language": "اللغة (القائمة والرسائل)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "تلقائي",
@@ -251,6 +252,7 @@
 				"ui_kinmotion_smooth": "Плаўны",
 				"ui_kinreact": "Словы і святло рэагуюць на музыку (%)",
 				"ui_kinticker": "Назва песні праплывае на фоне",
+				"ui_kinwords": "Словы паказваюць тое, што значаць (кружыцца, падаць, неба, сонца, памылка…)",
 				"ui_language": "Мова (меню і паведамленні)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Аўтаматычна",
@@ -440,6 +442,7 @@
 				"ui_kinmotion_smooth": "Плавен",
 				"ui_kinreact": "Думите и светлината реагират на музиката (%)",
 				"ui_kinticker": "Заглавието на песента минава на фона",
+				"ui_kinwords": "Думите изиграват значението си (въртя, падам, небе, слънце, грешно…)",
 				"ui_language": "Език (меню и съобщения)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Автоматично",
@@ -629,6 +632,7 @@
 				"ui_kinmotion_smooth": "Plynulý",
 				"ui_kinreact": "Slova a světlo reagují na hudbu (%)",
 				"ui_kinticker": "Název skladby ubíhá v pozadí",
+				"ui_kinwords": "Slova hrají to, co říkají (točit, padat, nebe, slunce, špatně…)",
 				"ui_language": "Jazyk (nabídka a zprávy)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Automaticky",
@@ -818,6 +822,7 @@
 				"ui_kinmotion_smooth": "Sanft",
 				"ui_kinreact": "Wörter und Licht reagieren auf die Musik (%)",
 				"ui_kinticker": "Songtitel läuft im Hintergrund",
+				"ui_kinwords": "Wörter spielen, was sie sagen (drehen, fallen, Himmel, Sonne, falsch…)",
 				"ui_language": "Sprache (Menü und Meldungen)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Automatisch",
@@ -1007,6 +1012,7 @@
 				"ui_kinmotion_smooth": "Ομαλό",
 				"ui_kinreact": "Οι λέξεις και το φως αντιδρούν στη μουσική (%)",
 				"ui_kinticker": "Ο τίτλος του τραγουδιού περνά στο φόντο",
+				"ui_kinwords": "Οι λέξεις παίζουν αυτό που λένε (γυρίζω, πέφτω, ουρανός, ήλιος, λάθος…)",
 				"ui_language": "Γλώσσα (μενού και μηνύματα)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Αυτόματα",
@@ -1196,6 +1202,7 @@
 				"ui_kinmotion_smooth": "Smooth",
 				"ui_kinreact": "Words and light react to the music (%)",
 				"ui_kinticker": "Song title passing in the background",
+				"ui_kinwords": "Words act out what they mean (spin, fall, sky, sun, wrong…)",
 				"ui_language": "Language (menu and messages)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Automatic",
@@ -1385,6 +1392,7 @@
 				"ui_kinmotion_smooth": "Suave",
 				"ui_kinreact": "Las palabras y la luz reaccionan a la música (%)",
 				"ui_kinticker": "El título de la canción pasa al fondo",
+				"ui_kinwords": "Las palabras actúan lo que dicen (girar, caer, cielo, sol, error…)",
 				"ui_language": "Idioma (menú y mensajes)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Automático",
@@ -1574,6 +1582,7 @@
 				"ui_kinmotion_smooth": "Doux",
 				"ui_kinreact": "Les mots et la lumière réagissent à la musique (%)",
 				"ui_kinticker": "Titre de la chanson qui défile en fond",
+				"ui_kinwords": "Les mots jouent ce qu’ils disent (tourner, tomber, ciel, soleil, faux…)",
 				"ui_language": "Langue (menu et messages)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Automatique",
@@ -1763,6 +1772,7 @@
 				"ui_kinmotion_smooth": "Lágy",
 				"ui_kinreact": "A szavak és a fény reagálnak a zenére (%)",
 				"ui_kinticker": "A dal címe átúszik a háttérben",
+				"ui_kinwords": "A szavak eljátsszák, amit mondanak (forog, zuhan, ég, nap, rossz…)",
 				"ui_language": "Nyelv (menü és üzenetek)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Automatikus",
@@ -1952,6 +1962,7 @@
 				"ui_kinmotion_smooth": "Halus",
 				"ui_kinreact": "Kata dan cahaya bereaksi pada musik (%)",
 				"ui_kinticker": "Judul lagu melintas di latar",
+				"ui_kinwords": "Kata memerankan artinya (berputar, jatuh, langit, matahari, salah…)",
 				"ui_language": "Bahasa (menu dan pesan)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Otomatis",
@@ -2141,6 +2152,7 @@
 				"ui_kinmotion_smooth": "Morbido",
 				"ui_kinreact": "Parole e luce reagiscono alla musica (%)",
 				"ui_kinticker": "Titolo della canzone che scorre sullo sfondo",
+				"ui_kinwords": "Le parole recitano ciò che dicono (girare, cadere, cielo, sole, sbagliato…)",
 				"ui_language": "Lingua (menu e messaggi)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Automatica",
@@ -2330,6 +2342,7 @@
 				"ui_kinmotion_smooth": "なめらか",
 				"ui_kinreact": "言葉と光が音楽に反応（%）",
 				"ui_kinticker": "背景を流れる曲名",
+				"ui_kinwords": "言葉が意味を演じる（回る、落ちる、空、太陽、間違い…）",
 				"ui_language": "言語（メニューとメッセージ）",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "自動",
@@ -2519,6 +2532,7 @@
 				"ui_kinmotion_smooth": "부드럽게",
 				"ui_kinreact": "단어와 빛이 음악에 반응 (%)",
 				"ui_kinticker": "배경에 흐르는 곡 제목",
+				"ui_kinwords": "단어가 뜻을 연기함 (회전, 추락, 하늘, 태양, 틀림…)",
 				"ui_language": "언어 (메뉴와 메시지)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "자동",
@@ -2708,6 +2722,7 @@
 				"ui_kinmotion_smooth": "Zacht",
 				"ui_kinreact": "Woorden en licht reageren op de muziek (%)",
 				"ui_kinticker": "Titel van het nummer schuift op de achtergrond voorbij",
+				"ui_kinwords": "Woorden spelen wat ze zeggen (draaien, vallen, lucht, zon, fout…)",
 				"ui_language": "Taal (menu en meldingen)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Automatisch",
@@ -2897,6 +2912,7 @@
 				"ui_kinmotion_smooth": "Myk",
 				"ui_kinreact": "Ord og lys reagerer på musikken (%)",
 				"ui_kinticker": "Sangtittelen glir forbi i bakgrunnen",
+				"ui_kinwords": "Ordene spiller ut det de betyr (snurre, falle, himmel, sol, feil…)",
 				"ui_language": "Språk (meny og meldinger)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Automatisk",
@@ -3086,6 +3102,7 @@
 				"ui_kinmotion_smooth": "Płynny",
 				"ui_kinreact": "Słowa i światło reagują na muzykę (%)",
 				"ui_kinticker": "Tytuł utworu przesuwa się w tle",
+				"ui_kinwords": "Słowa odgrywają to, co znaczą (kręcić, spadać, niebo, słońce, źle…)",
 				"ui_language": "Język (menu i komunikaty)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Automatyczny",
@@ -3275,6 +3292,7 @@
 				"ui_kinmotion_smooth": "Suave",
 				"ui_kinreact": "Palavras e luz reagem à música (%)",
 				"ui_kinticker": "Nome da música passando ao fundo",
+				"ui_kinwords": "Palavras encenam o que dizem (girar, cair, céu, sol, errado…)",
 				"ui_language": "Idioma (menu e mensagens)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Automático",
@@ -3464,6 +3482,7 @@
 				"ui_kinmotion_smooth": "Suave",
 				"ui_kinreact": "Palavras e luz reagem à música (%)",
 				"ui_kinticker": "Nome da música a passar ao fundo",
+				"ui_kinwords": "Palavras encenam o que dizem (girar, cair, céu, sol, errado…)",
 				"ui_language": "Idioma (menu e mensagens)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Automático",
@@ -3653,6 +3672,7 @@
 				"ui_kinmotion_smooth": "Lin",
 				"ui_kinreact": "Cuvintele și lumina reacționează la muzică (%)",
 				"ui_kinticker": "Titlul melodiei trece pe fundal",
+				"ui_kinwords": "Cuvintele joacă ce spun (a se roti, a cădea, cer, soare, greșit…)",
 				"ui_language": "Limbă (meniu și mesaje)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Automat",
@@ -3842,6 +3862,7 @@
 				"ui_kinmotion_smooth": "Плавный",
 				"ui_kinreact": "Слова и свет реагируют на музыку (%)",
 				"ui_kinticker": "Название песни проплывает на фоне",
+				"ui_kinwords": "Слова изображают то, что значат (кружиться, падать, небо, солнце, ошибка…)",
 				"ui_language": "Язык (меню и сообщения)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Автоматически",
@@ -4031,6 +4052,7 @@
 				"ui_kinmotion_smooth": "Plynulý",
 				"ui_kinreact": "Slová a svetlo reagujú na hudbu (%)",
 				"ui_kinticker": "Názov skladby prebieha v pozadí",
+				"ui_kinwords": "Slová hrajú to, čo hovoria (točiť, padať, nebo, slnko, zle…)",
 				"ui_language": "Jazyk (ponuka a správy)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Automaticky",
@@ -4220,6 +4242,7 @@
 				"ui_kinmotion_smooth": "Mehko",
 				"ui_kinreact": "Besede in svetloba se odzivajo na glasbo (%)",
 				"ui_kinticker": "Naslov skladbe teče v ozadju",
+				"ui_kinwords": "Besede odigrajo, kar pomenijo (vrteti, padati, nebo, sonce, narobe…)",
 				"ui_language": "Jezik (meni in sporočila)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Samodejno",
@@ -4409,6 +4432,7 @@
 				"ui_kinmotion_smooth": "Mjukt",
 				"ui_kinreact": "Ord och ljus reagerar på musiken (%)",
 				"ui_kinticker": "Låtens titel glider förbi i bakgrunden",
+				"ui_kinwords": "Orden spelar upp vad de betyder (snurra, falla, himmel, sol, fel…)",
 				"ui_language": "Språk (meny och meddelanden)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Automatiskt",
@@ -4598,6 +4622,7 @@
 				"ui_kinmotion_smooth": "Yumuşak",
 				"ui_kinreact": "Kelimeler ve ışık müziğe tepki verir (%)",
 				"ui_kinticker": "Arka planda geçen şarkı adı",
+				"ui_kinwords": "Kelimeler anlamlarını canlandırır (dön, düş, gökyüzü, güneş, yanlış…)",
 				"ui_language": "Dil (menü ve mesajlar)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Otomatik",
@@ -4787,6 +4812,7 @@
 				"ui_kinmotion_smooth": "Плавний",
 				"ui_kinreact": "Слова і світло реагують на музику (%)",
 				"ui_kinticker": "Назва пісні пропливає на тлі",
+				"ui_kinwords": "Слова зображують те, що означають (кружляти, падати, небо, сонце, помилка…)",
 				"ui_language": "Мова (меню та повідомлення)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Автоматично",
@@ -4976,6 +5002,7 @@
 				"ui_kinmotion_smooth": "Nhẹ nhàng",
 				"ui_kinreact": "Chữ và ánh sáng phản ứng theo nhạc (%)",
 				"ui_kinticker": "Tên bài hát chạy ở nền",
+				"ui_kinwords": "Các từ diễn theo nghĩa của chúng (xoay, rơi, bầu trời, mặt trời, sai…)",
 				"ui_language": "Ngôn ngữ (menu và thông báo)",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "Tự động",
@@ -5165,6 +5192,7 @@
 				"ui_kinmotion_smooth": "柔和",
 				"ui_kinreact": "文字和光随音乐反应（%）",
 				"ui_kinticker": "背景中滚动的歌名",
+				"ui_kinwords": "文字表演自己的意思（旋转、坠落、天空、太阳、错误…）",
 				"ui_language": "语言（菜单和消息）",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "自动",
@@ -5354,6 +5382,7 @@
 				"ui_kinmotion_smooth": "柔和",
 				"ui_kinreact": "文字和光隨音樂反應（%）",
 				"ui_kinticker": "背景中捲動的歌名",
+				"ui_kinwords": "文字表演自己的意思（旋轉、墜落、天空、太陽、錯誤…）",
 				"ui_language": "語言（選單與訊息）",
 				"ui_language_ar": "العربية",
 				"ui_language_auto": "自動",
@@ -6223,43 +6252,50 @@
 				"value": 60,
 				"editable": true
 			},
-			"kincarry": {
+			"kinwords": {
 				"order": 44,
+				"text": "ui_kinwords",
+				"type": "bool",
+				"condition": "lyrics.value == true && lyricstyle.value == 'kinetic'",
+				"value": true
+			},
+			"kincarry": {
+				"order": 45,
 				"text": "ui_kincarry",
 				"type": "bool",
 				"condition": "lyrics.value == true && lyricstyle.value == 'kinetic'",
 				"value": true
 			},
 			"kinchoreo": {
-				"order": 45,
+				"order": 46,
 				"text": "ui_kinchoreo",
 				"type": "bool",
 				"condition": "lyrics.value == true && lyricstyle.value == 'kinetic'",
 				"value": true
 			},
 			"kinflashes": {
-				"order": 46,
+				"order": 47,
 				"text": "ui_kinflashes",
 				"type": "bool",
 				"condition": "lyrics.value == true && lyricstyle.value == 'kinetic'",
 				"value": true
 			},
 			"kinlight": {
-				"order": 47,
+				"order": 48,
 				"text": "ui_kinlight",
 				"type": "bool",
 				"condition": "lyrics.value == true && lyricstyle.value == 'kinetic'",
 				"value": true
 			},
 			"kinticker": {
-				"order": 48,
+				"order": 49,
 				"text": "ui_kinticker",
 				"type": "bool",
 				"condition": "lyrics.value == true && lyricstyle.value == 'kinetic'",
 				"value": true
 			},
 			"lyricanim": {
-				"order": 49,
+				"order": 50,
 				"text": "ui_lyricanim",
 				"type": "combo",
 				"condition": "lyrics.value == true && lyricstyle.value == 'classic'",
@@ -6288,21 +6324,21 @@
 				"value": "karaoke"
 			},
 			"chorus": {
-				"order": 50,
+				"order": 51,
 				"text": "ui_chorus",
 				"type": "bool",
 				"condition": "lyrics.value == true && lyricstyle.value == 'classic'",
 				"value": true
 			},
 			"lyricbeat": {
-				"order": 51,
+				"order": 52,
 				"text": "ui_lyricbeat",
 				"type": "bool",
 				"condition": "lyrics.value == true && lyricstyle.value == 'classic'",
 				"value": true
 			},
 			"lyricfont": {
-				"order": 52,
+				"order": 53,
 				"text": "ui_lyricfont",
 				"type": "combo",
 				"condition": "lyrics.value == true && lyricstyle.value == 'classic'",
@@ -6331,7 +6367,7 @@
 				"value": "segoe"
 			},
 			"lyricsize": {
-				"order": 53,
+				"order": 54,
 				"text": "ui_lyricsize",
 				"type": "slider",
 				"condition": "lyrics.value == true && lyricstyle.value == 'classic'",
@@ -6344,7 +6380,7 @@
 				"precision": 2
 			},
 			"lyricpos": {
-				"order": 54,
+				"order": 55,
 				"text": "ui_lyricpos",
 				"type": "combo",
 				"condition": "lyrics.value == true && lyricstyle.value == 'classic'",
@@ -6365,14 +6401,14 @@
 				"value": "center"
 			},
 			"lyriccontext": {
-				"order": 55,
+				"order": 56,
 				"text": "ui_lyriccontext",
 				"type": "bool",
 				"condition": "lyrics.value == true && lyricstyle.value == 'classic'",
 				"value": true
 			},
 			"textmode": {
-				"order": 56,
+				"order": 57,
 				"text": "ui_textmode",
 				"type": "combo",
 				"condition": "lyrics.value == true",
@@ -6393,21 +6429,21 @@
 				"value": "album"
 			},
 			"textcolor": {
-				"order": 57,
+				"order": 58,
 				"text": "ui_textcolor",
 				"type": "color",
 				"condition": "lyrics.value == true && textmode.value == 'custom'",
 				"value": "1.000 0.850 0.400"
 			},
 			"glowtext": {
-				"order": 58,
+				"order": 59,
 				"text": "ui_glowtext",
 				"type": "bool",
 				"condition": "lyrics.value == true && lyricstyle.value == 'classic'",
 				"value": true
 			},
 			"lyricoffset": {
-				"order": 59,
+				"order": 60,
 				"text": "ui_lyricoffset",
 				"type": "slider",
 				"condition": "lyrics.value == true",
@@ -6420,18 +6456,18 @@
 				"precision": 1
 			},
 			"hdr_audio": {
-				"order": 60,
+				"order": 61,
 				"text": "ui_hdr_audio",
 				"type": "text"
 			},
 			"audioenabled": {
-				"order": 61,
+				"order": 62,
 				"text": "ui_audioenabled",
 				"type": "bool",
 				"value": true
 			},
 			"audiosensitivity": {
-				"order": 62,
+				"order": 63,
 				"text": "ui_audiosensitivity",
 				"type": "slider",
 				"condition": "audioenabled.value == true",
@@ -6444,12 +6480,12 @@
 				"precision": 2
 			},
 			"hdr_screens": {
-				"order": 63,
+				"order": 64,
 				"text": "ui_hdr_screens",
 				"type": "text"
 			},
 			"screens": {
-				"order": 64,
+				"order": 65,
 				"text": "ui_screens",
 				"type": "combo",
 				"options": [
@@ -6477,7 +6513,7 @@
 				"value": "1"
 			},
 			"lyricscreen": {
-				"order": 65,
+				"order": 66,
 				"text": "ui_lyricscreen",
 				"type": "slider",
 				"condition": "screens.value != '1'",
@@ -6488,19 +6524,19 @@
 				"editable": true
 			},
 			"sidecard": {
-				"order": 66,
+				"order": 67,
 				"text": "ui_sidecard",
 				"type": "bool",
 				"condition": "screens.value != '1'",
 				"value": true
 			},
 			"hdr_advanced": {
-				"order": 67,
+				"order": 68,
 				"text": "ui_hdr_advanced",
 				"type": "text"
 			},
 			"importcode": {
-				"order": 68,
+				"order": 69,
 				"text": "ui_importcode",
 				"type": "textinput",
 				"value": ""

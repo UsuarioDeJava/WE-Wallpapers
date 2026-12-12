@@ -160,6 +160,7 @@ Lyric.i18n.add('de', {
   'o.kincamera.subtle': 'Dezent',
   'o.kincamera.off': 'Still',
   's.kinreact': 'Wörter und Licht reagieren auf die Musik (%)',
+  's.kinwords': 'Wörter spielen, was sie sagen (drehen, fallen, Himmel, Sonne, falsch…)',
   's.kincarry': 'Wiederkehrende Wörter wandern an ihren neuen Platz',
   's.kinchoreo': 'Jeder Teil des Songs (Strophe, Refrain, Bridge) hat seinen Stil',
   's.kinflashes': 'Aufprall-Blitze',

@@ -160,6 +160,7 @@ Lyric.i18n.add('sk', {
   'o.kincamera.subtle': 'Jemná',
   'o.kincamera.off': 'Nehybná',
   's.kinreact': 'Slová a svetlo reagujú na hudbu (%)',
+  's.kinwords': 'Slová hrajú to, čo hovoria (točiť, padať, nebo, slnko, zle…)',
   's.kincarry': 'Opakujúce sa slová putujú na nové miesto',
   's.kinchoreo': 'Každá časť skladby (sloha, refrén, bridge) má svoj štýl',
   's.kinflashes': 'Záblesky nárazov',

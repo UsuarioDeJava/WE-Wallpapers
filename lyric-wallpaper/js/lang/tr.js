@@ -160,6 +160,7 @@ Lyric.i18n.add('tr', {
   'o.kincamera.subtle': 'İnce',
   'o.kincamera.off': 'Sabit',
   's.kinreact': 'Kelimeler ve ışık müziğe tepki verir (%)',
+  's.kinwords': 'Kelimeler anlamlarını canlandırır (dön, düş, gökyüzü, güneş, yanlış…)',
   's.kincarry': 'Tekrar eden kelimeler yeni yerlerine gider',
   's.kinchoreo': 'Şarkının her bölümü (kıta, nakarat, köprü) kendi stiline sahip',
   's.kinflashes': 'Çarpma parlamaları',
